@@ -4,7 +4,7 @@
 
 *(formerly known as FermentCUBE, iBLOPPER and SPINDELMATE)*
 
-### 👉 Homepage, full guide and web installer: **[kbaggen.github.io/FermentCUBE](https://kbaggen.github.io/FermentCUBE/)**
+### 👉 Homepage, full guide and web installer: **[kbaggen.github.io/FermentCAP](https://kbaggen.github.io/FermentCAP/)**
 
 <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="fermentcube-vibration1.gif" width="360" align="left" alt="FermentCAP – watch the video on YouTube"></a>
 
