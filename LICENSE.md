@@ -1,8 +1,8 @@
-# FermentCUBE licence
+# FermentCAP licence
 
 Copyright © 2026 Klaus Bagge Nielsen (kbaggen). All rights reserved.
 
-FermentCUBE is made of three kinds of material, each under its own terms.
+FermentCAP is made of three kinds of material, each under its own terms.
 
 ## 1. Firmware and installers (proprietary freeware)
 
@@ -30,12 +30,12 @@ This covers the homepage and documentation (`docs/*.html`, `README.md`, the wiki
 
 These are licensed under the [Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). You may share and adapt them, for example change the OpenSCAD files to fit your board, as long as you:
 
-- give credit to FermentCUBE / kbaggen with a link to this repository, and
+- give credit to FermentCAP / kbaggen with a link to this repository, and
 - do not use them commercially (for example, you may not sell printed boxes) without written permission.
 
-## 3. The FermentCUBE name and logo
+## 3. The FermentCAP name and logo
 
-The FermentCUBE name and logo (and the earlier names iBLOPPER and SPINDELMATE) are not covered by the licences above. You may use them to refer to this project, but not to name or brand your own product.
+The FermentCAP name and logo (and the earlier names iBLOPPER and SPINDELMATE) are not covered by the licences above. You may use them to refer to this project, but not to name or brand your own product.
 
 ## Third-party software
 
@@ -43,9 +43,9 @@ The firmware includes open-source libraries under their own licences. See [`THIR
 
 ## No warranty
 
-FermentCUBE is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. You use it at your own risk. The author is not liable for any damage or loss arising from its use, including spoiled batches, damage to equipment, or problems with heating or cooling controlled through a smart plug. Always keep an eye on your fermentation, and never rely on FermentCUBE as the only safety for heating equipment.
+FermentCAP is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. You use it at your own risk. The author is not liable for any damage or loss arising from its use, including spoiled batches, damage to equipment, or problems with heating or cooling controlled through a smart plug. Always keep an eye on your fermentation, and never rely on FermentCAP as the only safety for heating equipment.
 
-FermentCUBE is an independent project and is not affiliated with Brewfather, M5Stack, Espressif, TILT, KegLand (RAPT), iSpindel, Shelly or Tasmota. Their names are used only to describe compatibility.
+FermentCAP is an independent project and is not affiliated with Brewfather, M5Stack, Espressif, TILT, KegLand (RAPT), iSpindel, Shelly or Tasmota. Their names are used only to describe compatibility.
 
 ## Contact
 

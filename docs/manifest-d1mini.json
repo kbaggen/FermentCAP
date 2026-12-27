@@ -1,5 +1,5 @@
 {
-  "name": "FermentCUBE for Wemos D1 Mini",
+  "name": "FermentCAP for Wemos D1 Mini",
   "version": "1.0",
   "new_install_prompt_erase": true,
   "builds": [

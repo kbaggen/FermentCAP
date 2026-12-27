@@ -27,7 +27,7 @@ It can log:
 
 1. **Get the hardware:** an M5Stack ATOM S3R LCD, or an ESP32-S3 DevKitC-1 with an MPU6050, plus the optional sensors. See [Hardware](https://kbaggen.github.io/FermentCUBE/#hardware).
 2. **Install the firmware** straight from your browser (Chrome or Edge) on the [Install](https://kbaggen.github.io/FermentCUBE/#install) page.
-3. **Set it up:** join the logger's WiFi, enter your own WiFi, then open `http://fermentcube.local` and add your Brewfather Custom Stream link and credentials. See [Setup](https://kbaggen.github.io/FermentCUBE/#setup).
+3. **Set it up:** join the logger's WiFi, enter your own WiFi, then open `http://fermentcap.local` and add your Brewfather Custom Stream link and credentials. See [Setup](https://kbaggen.github.io/FermentCUBE/#setup).
 
 ## Supported boards
 
