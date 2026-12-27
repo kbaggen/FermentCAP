@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FermentCAP</title>
+<meta name="claude:search" content="A Mac app for the FermentCAP fermentation logger. It reads bubbles per minute, temperature, pressure and gravity from the logger over Wi-Fi, draws graphs, and works out bubbles per litre, alcohol by volume, final gravity, attenuation and other brewing numbers for a brew with a set start and end. Also known as a fermentation dashboard or brew log.">
+<style>
+:root{--bg:#f6f2ea;--card:#fffdf8;--fg:#2a2118;--mute:#7a6c5b;--ph:#aa9e8d;--line:#e3dac9;--accent:#b8650f;--accent-fg:#fff;--sg:#c0392b;--temp:#2f6fb5;--psi:#d9621f;--bub:#3f8f3a;--warn:#a4540a;--ok:#2d7a3a;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16120d;--card:#211b14;--fg:#f1e8d8;--mute:#a89984;--ph:#6e6252;--line:#3a3023;--accent:#e8963a;--accent-fg:#1b1208;--sg:#ef6b5b;--temp:#6fa5e8;--psi:#f08b4c;--bub:#7fcf6f;--warn:#e8a553;--ok:#79c987;--bad:#f2867d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16120d;--card:#211b14;--fg:#f1e8d8;--mute:#a89984;--ph:#6e6252;--line:#3a3023;--accent:#e8963a;--accent-fg:#1b1208;--sg:#ef6b5b;--temp:#6fa5e8;--psi:#f08b4c;--bub:#7fcf6f;--warn:#e8a553;--ok:#79c987;--bad:#f2867d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+.app{max-width:1180px;margin:0 auto}
+h1{font-size:19px;margin:0;letter-spacing:.2px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);margin:0 0 10px;font-weight:600}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.top .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:12.5px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.wait{background:var(--warn)}
+button.gt{display:flex;align-items:center;gap:7px;background:none;border:0;padding:0;margin:0;width:100%;text-align:left;font:inherit;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);cursor:pointer;box-shadow:none}
+button.gt .ar{display:inline-block;width:14px;font-size:14px;line-height:1;color:var(--accent)}
+#gbody{margin-top:10px}#gbody[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+input,select,button{font:inherit;color:var(--fg)}
+input,select{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input::placeholder,textarea::placeholder{color:var(--ph);opacity:1;font-style:italic}   /* example text in an empty box is dimmed, so it is not mistaken for something typed */
+input[type=datetime-local].noval{color:var(--ph)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+.f .wide{grid-column:1/-1}
+button{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--card);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.sm{padding:3px 9px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--bg);min-width:0}
+.tile .k{font-size:11.5px;color:var(--mute)}
+.tile .sub{font-size:11px;color:var(--mute);margin-top:3px;white-space:nowrap}
+.tile .v{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .v small{font-size:12px;font-weight:500;color:var(--mute);margin-left:3px}
+.tile.sg .v{color:var(--sg)}.tile.t .v{color:var(--temp)}.tile.p .v{color:var(--psi)}.tile.b .v{color:var(--bub)}
+.tog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tog label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px 3px 8px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--fg);font-size:12.5px}
+.tog input{width:auto;margin:0}
+.tog .sw{background:var(--c)}
+.tog .lg{display:inline-flex;flex-direction:column;line-height:1.2}.tog .lg small{font-size:11px;color:var(--mute);font-weight:400}.tog .lg b{font-weight:600}
+.tog .sw.dash,.tog .sw.dot{background:none!important;height:0;border-top:3px dashed var(--c);border-radius:0;width:16px}.tog .sw.dot{border-top-style:dotted}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+#chart{width:100%;height:340px;display:block;touch-action:none}
+table{border-collapse:collapse;width:100%}
+td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--mute);font-weight:400;font-size:11.5px}
+.note{color:var(--mute);font-size:12.5px}
+.msg{padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);margin-bottom:10px}
+.msg.bad{border-color:var(--bad)}
+details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap}
+.rel{position:relative}
+.tabs{display:flex;gap:2px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.tabs .who{margin-left:auto;align-self:center;padding-left:12px;font-size:12px;color:var(--mute);opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.plat{font-size:11px;letter-spacing:.4px;color:var(--mute);opacity:.8;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:7px 15px;color:var(--mute);margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+.mono{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;max-height:62vh;overflow:auto;margin:0}
+.mono.s{max-height:240px}
+.plugbox{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);min-width:0}
+.plugbox h3{margin:0 0 8px;font-size:13.5px}
+.res{margin-top:9px}
+.sgrp{margin:16px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sgrp+p{margin:0 0 8px}
+.srow{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);gap:4px 16px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.srow.dim{opacity:.45}
+.srow.chg{background:color-mix(in srgb,var(--warn) 12%,transparent);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:6px}
+.srow label{margin:0;font-weight:600;color:var(--fg)}
+.srow small{display:block;color:var(--mute);font-size:12px;line-height:1.45;margin-top:4px}
+.srow input,.srow select{max-width:240px}
+@media(max-width:620px){.srow{grid-template-columns:minmax(0,1fr)}}
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.sc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 11px;background:var(--bg);cursor:pointer;font:inherit;color:var(--fg);min-width:0}
+.sc[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.sc b{font-weight:600}.sc small{color:var(--mute)}
+[hidden]{display:none!important}
+.arch{display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#plugEv td:last-child{text-align:left;font-weight:400}
+#plugEv td{font-size:12.5px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+</style>
+<style>#knownRow,#folder,#connect,#disconnect,#cardHist,#cardLogger,#macBadge{display:none!important}#aboutT{width:100%;border-collapse:collapse}#aboutT td{padding:4px 0;border-bottom:1px solid var(--line)}#aboutT td:last-child{text-align:right}
+.liveI{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:8px;border:1px solid var(--accent);border-radius:50%;color:var(--accent);font:600 11px/1 Georgia,serif;cursor:pointer;user-select:none}.liveTip{position:absolute;top:22px;right:-70px;z-index:20;width:min(260px,80vw);padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:400 12.5px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:left;cursor:default}.liveTip[hidden]{display:none}</style>
+<style>
+#msg,#t-plug,#t-serial,#t-set,#newBrew,#pollNow,#brewSel,#strip,#who,#gate,#example,#delBrew,#csv,#archBrew,#cardHist,#cardLogger,#cardEq .row,.liveI{display:none!important}
+#demoBar{background:#f5b800;color:#1b1208;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;padding:7px 14px;border-radius:9px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="gate" class="card" hidden></div>
+
+<div id="main" hidden>
+  <div class="top">
+    <svg id="logo" role="img" aria-label="FermentCAP" viewBox="32 44 1314 312" style="height:52px;width:auto;display:block;flex:none"><g transform="translate(32 44)"><rect width="312" height="312" rx="66" fill="#f5b800"></rect><g transform="translate(156 156) scale(.64) translate(-683 -503)"><g><path d="M508 352 L508 470 A78 34 0 0 0 664 470 L664 352 Z" fill="#000000"></path><ellipse cx="586" cy="350" rx="78" ry="34" fill="#000000" stroke="#f5b800" stroke-width="9"></ellipse><path d="M690 690 L610 637 L610 420 L690 472 Z" fill="#000000" stroke="#f5b800" stroke-width="9" stroke-linejoin="round"></path><path d="M690 690 L846 628 L846 410 L690 472 Z" fill="#000000" stroke="#f5b800" stroke-width="9" stroke-linejoin="round"></path><path d="M596 436 L622 436 L622 482 L596 476 Z" fill="#000000"></path><path d="M602 392 L690 449 L690 473 L602 416 Z" fill="#000000" stroke="#f5b800" stroke-width="9" stroke-linejoin="round"></path><path d="M690 449 L858 382 L858 406 L690 473 Z" fill="#000000" stroke="#f5b800" stroke-width="9" stroke-linejoin="round"></path><path d="M602 392 L690 449 L858 382 L770 325 Z" fill="#000000" stroke="#f5b800" stroke-width="9" stroke-linejoin="round"></path><g transform="matrix(1 -0.397 0 1 690 472)"><rect x="24" y="44" width="108" height="124" rx="12" fill="#f5b800"></rect><rect x="40" y="66" width="76" height="17" rx="8.500" fill="#000000"></rect><rect x="40" y="97" width="50" height="17" rx="8.500" fill="#000000"></rect><rect x="40" y="128" width="64" height="17" rx="8.500" fill="#000000"></rect></g><g transform="matrix(1 0.65 0 1 610 420)"><rect x="20" y="150" width="40" height="42" rx="10" fill="#f5b800"></rect></g></g></g></g><g transform="translate(48 0)"><g transform="translate(0 256) scale(1 1.1536) translate(0 -256)"><path d="M344 158.9H422.5V182.2H375.2V198.8H415.8V221.1H375.2V256H344ZM511.9 218.7V223.5H456Q456 231.6 459.6 235.7Q463.2 239.8 471 239.8Q478.1 239.8 481.4 236.8Q484.7 233.8 484.7 228.9H511.9Q511.9 242.5 501.6 250.1Q491.3 257.7 471.6 257.7Q450.8 257.7 439.4 248Q428 238.4 428 218.7Q428 199.6 439.1 189.7Q450.3 179.8 469.9 179.8Q490.3 179.8 501.1 189.4Q511.9 199 511.9 218.7ZM456.2 210.3H483.6Q483.6 204.5 480.2 201.1Q476.9 197.7 471 197.7Q457.7 197.7 456.2 210.3ZM579.1 181.3V204.9H570.1Q561.3 204.9 557.4 209.4Q553.6 213.9 553.6 222.8V256H525.5V181.5H548.5L550.3 192.8Q552.9 186.3 558.4 183Q563.9 179.7 570.8 179.7Q574 179.7 576.6 180.4Q579.1 181.2 579.1 181.3ZM719.5 207.7V256H691.4V211.1Q691.4 206.3 689.1 203.4Q686.8 200.5 682.5 200.5Q677.6 200.5 674.5 203.9Q671.4 207.3 671.4 212.3V256H643.3V211.1Q643.3 206.3 641 203.4Q638.6 200.5 634.4 200.5Q629.5 200.5 626.4 203.9Q623.3 207.3 623.3 212.3V256H595.2V181.5H618.2L620 192.6Q624.3 186.7 631.2 183.3Q638.2 179.8 646 179.8Q662.8 179.8 668.6 192.6Q672.9 186.7 679.8 183.3Q686.6 179.8 694.1 179.8Q706.8 179.8 713.2 187.1Q719.5 194.3 719.5 207.7ZM816.9 218.7V223.5H761Q761 231.6 764.6 235.7Q768.2 239.8 776 239.8Q783 239.8 786.3 236.8Q789.6 233.8 789.6 228.9H816.9Q816.9 242.5 806.6 250.1Q796.3 257.7 776.5 257.7Q755.8 257.7 744.3 248Q732.9 238.4 732.9 218.7Q732.9 199.6 744.1 189.7Q755.2 179.8 774.8 179.8Q795.3 179.8 806.1 189.4Q816.9 199 816.9 218.7ZM761.1 210.3H788.5Q788.5 204.5 785.2 201.1Q781.9 197.7 776 197.7Q762.7 197.7 761.1 210.3ZM907.8 207.7V256H879.7V211.1Q879.7 206.3 877.2 203.4Q874.7 200.5 870.2 200.5Q865 200.5 861.8 203.9Q858.5 207.3 858.5 212.3V256H830.4V181.5H853.4L855.3 192.8Q859.6 186.9 866.8 183.3Q873.9 179.8 881.8 179.8Q894.8 179.8 901.3 187Q907.8 194.2 907.8 207.7ZM974.2 181.5V200.5H958.4V228.9Q958.4 234 960.1 236.3Q961.8 238.6 966.3 238.6H974.2V255.2Q970.8 256.3 965.5 257Q960.1 257.7 956.2 257.7Q943.7 257.7 937 253.2Q930.3 248.7 930.3 237.8V200.5H919.9V181.5H931.5L937.5 158.9H958.4V181.5ZM1082.2 198.8H1052.4Q1052.4 190.4 1048 185.4Q1043.5 180.5 1035.3 180.5Q1025.9 180.5 1021.4 186.4Q1017 192.4 1017 202.9V212Q1017 222.4 1021.4 228.4Q1025.9 234.4 1035 234.4Q1044.1 234.4 1048.7 229.8Q1053.4 225.1 1053.4 216.6H1082.2Q1082.2 236.5 1070 247.1Q1057.8 257.7 1035.5 257.7Q1010.6 257.7 997.9 245Q985.1 232.3 985.1 207.5Q985.1 182.6 997.9 169.9Q1010.6 157.2 1035.5 157.2Q1057.1 157.2 1069.6 168Q1082.2 178.8 1082.2 198.8ZM1164 256 1159.9 242.3H1125.9L1121.8 256H1089.9L1125.4 158.9H1161.6L1197 256ZM1132.4 220.6H1153.4L1143.3 186H1142.7ZM1294.3 190.8V192.6Q1294.3 201.7 1290.3 209Q1286.4 216.3 1279.3 220.5Q1272.3 224.7 1263.2 224.7H1239.9V256H1208.8V158.9H1263.2Q1272.3 158.9 1279.3 163.1Q1286.4 167.2 1290.3 174.5Q1294.3 181.8 1294.3 190.8ZM1239.9 202H1252.8Q1257.7 202 1260.2 199.4Q1262.7 196.9 1262.7 192.5V191.4Q1262.7 186.9 1260.2 184.4Q1257.7 181.9 1252.8 181.9H1239.9Z" fill="currentColor"></path></g></g></svg>
+    <h1>Brew Log</h1><span class="plat" id="macBadge" title="The Mac app">&#8984; macOS</span><span class="arch" id="brewArch" hidden>Archived</span>
+    <select id="brewSel" style="width:auto;min-width:180px" aria-label="Brew"></select>
+    <button id="newBrew" class="sm">New brew</button>
+    <div class="sp"></div>
+    <span class="chip"><span class="dot" id="dot"></span><span id="status">Not connected</span><span class="liveI" id="liveI" role="button" tabindex="0" aria-label="About the readings" title="About the readings">i<span class="liveTip" id="liveTip" hidden>Reading this logger (<b id="webHost"></b>) every 30 seconds while this page is open. The logger keeps its own history, so nothing is lost when the page is closed.</span></span></span>
+    <button id="pollNow" class="sm" title="Read the logger once more right now">Refresh</button>
+  </div>
+
+  <div id="msg" class="msg bad" hidden></div>
+
+  <div class="strip" id="strip" hidden></div>
+
+  <div class="tabs" role="tablist">
+    <button id="t-brew" role="tab" aria-selected="true">Brew</button>
+    <button id="t-plug" role="tab" aria-selected="false">Plug</button>
+    <button id="t-serial" role="tab" aria-selected="false">Serial</button>
+    <button id="t-set" role="tab" aria-selected="false">Settings</button>
+    <span class="who" id="who"></span>
+  </div>
+
+  <div id="tab-brew">
+
+  <div class="card">
+    <h2>Now</h2>
+    <div class="tiles" id="now"></div>
+    <p class="note" id="srcDiag" style="margin:8px 0 0" hidden></p>
+  </div>
+
+  <div class="card">
+    <button id="gtoggle" class="gt" aria-expanded="true" aria-controls="gbody" title="Hide the graph"><span class="ar">▾</span> Graph</button>
+    <div class="rel" id="gbody">
+      <div class="tog" id="tog"></div>
+      <svg id="chart" role="img" aria-label="Graph of gravity, temperature, pressure and bubbles per minute"></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h2>Brew</h2>
+        <div class="f">
+          <div class="wide"><label for="bName">Name</label><input id="bName" autocomplete="off"></div>
+          <div><label for="bVol">Amount, litres</label><input id="bVol" inputmode="decimal" placeholder="20"></div>
+          <div><label for="bOg">Start OG</label><input id="bOg" inputmode="decimal" placeholder="1.052"></div>
+          <div><label for="bFg">FG (leave empty to use the logger's gravity)</label><input id="bFg" inputmode="decimal" placeholder="auto"></div>
+          <div><label for="bStart">Brew start</label><input id="bStart" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.yyyy hh:mm"></div>
+          <div><label for="bEnd">Brew end</label><input id="bEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.yyyy hh:mm"></div>
+          <div><label for="bBf">Brewfather batch no. (for the temperature set point)</label><input id="bBf" inputmode="numeric" placeholder="for example 12, 0 = off"></div>
+          <div><label for="bOv">Own set temperature (overrules the Brewfather set temperature)</label><input id="bOv" inputmode="decimal" placeholder="empty = use Brewfather"></div>
+          <div class="wide"><small id="bfNote" style="color:var(--mute)"></small></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="startNow" class="sm">Start now</button>
+          <button id="endNow" class="sm">End now</button>
+          <button id="clearEnd" class="sm">Brew still running</button>
+        </div>
+        <p class="note" style="margin:10px 0 0">OG and FG are specific gravity, for example 1.052. With no FG typed in, the latest gravity from your RAPT Pill, Tilt or iSPINDEL is used.</p>
+      </div>
+      <div class="card" id="cardEq">
+        <h2>Equipment and earlier brews</h2>
+        <div class="f"><div class="wide"><label for="eqSel">Equipment used for this brew</label><select id="eqSel"></select></div></div>
+        <div id="eqEdit" hidden style="margin-top:10px">
+          <div class="f">
+            <div class="wide"><label for="eqName">Name of this equipment</label><input id="eqName" autocomplete="off" placeholder="Fermenter A, gyro"></div>
+            <div><label for="eqFerm">Fermenter</label><input id="eqFerm" autocomplete="off" placeholder="30 L bucket"></div>
+            <div><label for="eqVolL">Fermenter volume, litres</label><input id="eqVolL" inputmode="decimal" autocomplete="off" placeholder="30"></div>
+            <div><label for="eqMat">Fermenter material</label><select id="eqMat"><option value="">Not set</option><option value="plastic">Plastic</option><option value="metal">Metal</option></select></div>
+            <div><label for="eqLid">Lid or airlock</label><input id="eqLid" autocomplete="off" placeholder="S-type airlock"></div>
+            <div><label for="eqCount">Bubble counting</label><input id="eqCount" autocomplete="off" placeholder="gyro, sensitivity 5"></div>
+            <div><label for="eqHydro">Hydrometer for the FG</label><input id="eqHydro" autocomplete="off" placeholder="glass hydrometer"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><button id="eqDone" class="sm">Done</button><button id="eqDel" class="sm">Delete this equipment</button></div>
+        </div>
+        <div class="row" style="margin-top:8px"><button id="eqEditBtn" class="sm" hidden>Edit this equipment</button></div>
+        <div id="eqHint" style="margin-top:10px" hidden></div>
+        <div id="eqStat" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>Gravity from bubbles</h2>
+        <label style="display:flex;gap:7px;align-items:center;color:var(--fg);font-size:13px;margin-bottom:9px"><input id="pOn" type="checkbox" style="width:auto"> Calculate a second gravity from the bubble counts</label>
+        <div class="f">
+          <div class="wide"><label for="pSlope">gravity = start OG − polynomial × sum bubbles/liter ÷ 1000</label><input id="pSlope" inputmode="decimal" placeholder="0.0075" autocomplete="off"></div>
+        </div>
+        <p class="note" id="pHint" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card" id="cardLogger">
+        <h2>Logger</h2>
+        <div class="f">
+          <div class="wide" id="knownRow" hidden><label for="cKnown">Loggers you used before</label><select id="cKnown"></select></div>
+          <div class="wide"><label for="cHost">Logger address</label><input id="cHost" placeholder="fermentcap.local or 192.168.1.23" autocomplete="off"></div>
+          <div><label for="cUser">Web login user</label><input id="cUser" autocomplete="off"></div>
+          <div><label for="cPass">Web login password</label><input id="cPass" type="password" autocomplete="off"></div>
+          <div><label for="cEvery">Read every, seconds</label><input id="cEvery" inputmode="numeric"></div>
+          <div style="display:flex;align-items:end"><label style="display:flex;gap:7px;align-items:center;color:var(--fg);font-size:12.5px;margin:0 0 6px"><input id="cKeep" type="checkbox" style="width:auto"> Remember in the Keychain</label></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button id="connect" class="pri sm">Connect</button>
+          <button id="disconnect" class="sm">Stop</button>
+        </div>
+        <p class="note" style="margin:10px 0 0">The app keeps reading while it is open. With firmware 1.3 or newer the logger remembers its readings for months, so everything is picked up when the app opens again. Older firmware only keeps the last few cycles.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Fermentation</h2>
+        <table id="stats"></table>
+      </div>
+      <div class="card">
+        <h2>Data</h2>
+        <div class="row">
+          <button id="csv" class="sm">Save CSV</button>
+          <button id="folder" class="sm">Show folder</button>
+          <button id="example" class="sm">Add an example brew</button>
+          <button id="archiveBrew" class="sm">Archive this brew</button>
+          <button id="delBrew" class="sm">Delete this brew</button>
+        </div>
+        <p class="note" id="where" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="tab-plug" hidden>
+    <div class="card">
+      <h2>WiFi plug, live</h2>
+      <div class="tiles" id="plugNow"></div>
+    </div>
+    <div class="card rel">
+      <h2>Temperature control history</h2>
+      <svg id="plugChart" style="width:100%;height:250px;display:block" role="img" aria-label="Temperature, set temperature and heating or cooling over time"></svg>
+      <div class="legend"><span><i style="background:var(--temp)"></i>Temperature</span><span><i style="background:var(--warn)"></i>Set temperature</span><span><i style="background:#d9532b"></i>Heating</span><span><i style="background:#3b86d6"></i>Cooling</span><span><i style="background:var(--line)"></i>Waiting</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Test the plugs</h2>
+        <div class="f" style="grid-template-columns:minmax(0,1fr)">
+          <div class="plugbox"><h3>Heating plug</h3>
+            <div class="f"><div><label for="hType">Type</label><select id="hType"><option>no</option><option>shelly</option><option>tasmota</option></select></div>
+            <div><label for="hIp">IP address</label><input id="hIp" placeholder="192.168.1.50" autocomplete="off"></div></div>
+            <div class="row" style="margin-top:9px"><button class="sm" id="hTest">Test connection</button><button class="sm" id="hOn">Switch on</button><button class="sm" id="hOff">Switch off</button></div>
+            <pre class="mono s res" id="hRes" hidden></pre></div>
+          <div class="plugbox"><h3>Cooling plug</h3>
+            <div class="f"><div><label for="cType">Type</label><select id="cType"><option>no</option><option>shelly</option><option>tasmota</option></select></div>
+            <div><label for="cIp">IP address</label><input id="cIp" placeholder="192.168.1.51" autocomplete="off"></div></div>
+            <div class="row" style="margin-top:9px"><button class="sm" id="cTest">Test connection</button><button class="sm" id="cOn">Switch on</button><button class="sm" id="cOff">Switch off</button></div>
+            <pre class="mono s res" id="cRes" hidden></pre></div>
+        </div>
+        <p class="note" style="margin:10px 0 0">The type and address are filled in from the logger when it connects. The test talks to the plug directly from this Mac. Switching changes the real plug, and the logger may switch it back at its next cycle, so do not leave a heater on by hand.</p>
+      </div>
+      <div class="card">
+        <h2>Recent changes</h2>
+        <table id="plugEv"></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Plug and temperature log</h2>
+      <div class="row" style="margin-bottom:8px"><button class="sm" id="plugCopy">Copy the plug log</button><button class="sm" id="plugReport">Copy a report for support</button></div>
+      <pre class="mono" id="plugLog" style="max-height:300px"></pre>
+    </div>
+  </div>
+
+  <div id="tab-set" hidden>
+    <div class="card">
+      <h2>Logger settings</h2>
+      <div class="row"><button class="sm" id="setReload">Reload from the logger</button><button class="sm" id="setReset">Undo my edits</button><span class="note" id="setInfo"></span></div>
+      <div id="setForm"></div>
+      <div class="plugbox" id="setSumBox" hidden style="margin-top:12px"><h3>These changes will be sent</h3><pre class="mono s" id="setSum" style="margin:0 0 9px"></pre><div class="row"><button id="setGo">Confirm and save</button><button class="sm" id="setCancel">Cancel</button></div></div>
+      <div class="row" style="margin-top:12px"><button id="setSave">Save changes</button></div>
+      <pre class="mono s res" id="setRes" hidden></pre>
+    </div>
+    <div class="card">
+      <h2>History in the logger</h2>
+      <p class="note" style="margin:0 0 8px" id="hsInfo"></p>
+      <p class="note" style="margin:0 0 10px">From firmware 1.3 the logger remembers its readings itself, so this app (or a phone) can catch up on everything it missed. Start a new history when you start a new brew, so old readings do not mix in. The brew already saved in this app keeps its data.</p>
+      <div class="row"><button class="sm" id="hsClear">Start a new history</button><span class="note" id="hsRes"></span></div>
+    </div>
+    <div class="card">
+      <h2>Wi-Fi</h2><span id="setUrl" hidden></span>
+      <p class="note" style="margin:0 0 10px">To join another Wi-Fi network, the logger forgets the saved Wi-Fi and restarts into its setup portal. You then connect to the portal from a phone or computer and choose the new network. This page cannot reach the logger until it is on a network again.</p>
+      <div class="row"><button class="sm" id="wifiPortal">Change Wi-Fi (open the setup portal)</button><span class="note" id="wifiRes"></span></div>
+    </div>
+  </div>
+
+  <div id="tab-serial" hidden>
+    <div class="card">
+      <h2>Serial log of the logger</h2>
+      <div class="row" style="margin-bottom:9px">
+        <input id="serFilter" placeholder="Filter, for example Bubble or Heating" style="width:260px" autocomplete="off">
+        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--fg);font-size:12.5px"><input id="serFollow" type="checkbox" checked style="width:auto"> Follow the newest line</label>
+        <button class="sm" id="serCopy">Copy</button>
+        <button class="sm" id="serClear">Clear view</button>
+        <span class="note" id="serInfo"></span>
+      </div>
+      <pre class="mono" id="serOut" style="max-height:68vh"></pre>
+      <p class="note" style="margin:10px 0 0">The logger's serial monitor, shown here without a USB cable. This tab updates every 5 seconds while it is open. The logger holds only its last 8 KB of text, so very fast output can lose lines between updates.</p>
+    </div>
+  </div>
+</div>
+
+<script>try{Object.defineProperty(window,"indexedDB",{get(){throw new Error("demo")}});}catch(e){}</script>
+<script>
+(function () {
+  window.__WEB = true;
+  const mem = new Map(); let dbp = null, useMem = false;
+  const openDb = () => new Promise((res, rej) => { try { const r = indexedDB.open("fermentcube-web", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+  const db = async () => { if (useMem) return null; if (!dbp) dbp = openDb().catch(() => { useMem = true; return null; }); return dbp; };
+  const norm = p => String(p).replace(/^~\/Documents\//, "").replace(/^\/+/, "");
+  const idb = async (mode, fn) => { const d = await db(); if (!d) return undefined; return new Promise((res, rej) => { const t = d.transaction("files", mode), r = fn(t.objectStore("files")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+  const fs = {
+    readFile: async p => { const k = norm(p); const v = useMem ? mem.get(k) : await idb("readonly", s => s.get(k)); if (v === undefined) throw new Error("ENOENT: no such file"); return v; },
+    writeFile: async (p, d) => { const k = norm(p); if (await db()) await idb("readwrite", s => s.put(String(d), k)); else mem.set(k, String(d)); },
+    mkdir: async () => {},
+    exists: async p => { try { await fs.readFile(p); return true; } catch (e) { return false; } },
+    readdir: async p => { const pre = norm(p) + "/"; const keys = (await db()) ? await idb("readonly", s => s.getAllKeys()) : [...mem.keys()]; return (keys || []).filter(k => k.startsWith(pre) && !k.slice(pre.length).includes("/")).map(k => ({ name: k.slice(pre.length), isFile: true, isDirectory: false })); }
+  };
+  const done = (stdout, stderr, code) => ({ stdout, stderr, code, signal: null, truncated: false });
+  const childProcess = { exec: async (cmd, o) => {
+    const inp = (o && o.input) || "";
+    if (cmd.indexOf("/usr/bin/curl") === 0) {            // the app's logger requests, answered with fetch to the logger this page came from
+      const m = cmd.match(/'((?:[^']|'\\'')*)'\s*$/), url = m ? m[1].replace(/'\\''/g, "'") : "";
+      const path = url.replace(/^https?:\/\/[^\/]+/, "") || "/";
+      const un = x => x.replace(/\\(["\\])/g, "$1"), fields = [];
+      inp.split("\n").forEach(l => { const mm = l.match(/^data-urlencode\s*=\s*"(.*)"$/); if (mm) { const kv = un(mm[1]), i = kv.indexOf("="); fields.push([kv.slice(0, i), kv.slice(i + 1)]); } });
+      const post = /^request\s*=\s*"POST"/m.test(inp) || fields.length > 0;
+      try {
+        const init = { method: post ? "POST" : "GET", credentials: "same-origin", cache: "no-store" };
+        if (post && fields.length) init.body = new URLSearchParams(fields);
+        const r = await fetch(path, init), body = await r.text();
+        let h = "HTTP/1.1 " + (r.redirected ? 302 : r.status) + " " + r.statusText + "\r\n"; r.headers.forEach((v, k) => { h += k + ": " + v + "\r\n"; });
+        return done(h + "\r\n" + body, "", 0);
+      } catch (e) { return done("", "Could not resolve host: " + e.message, 6); }
+    }
+    if (/find-generic-password/.test(cmd)) return done("web\n", "", 0);   // the browser holds the web login, so the app only needs a placeholder
+    return done("", "", 0);
+  } };
+  const desktop = { fs, childProcess,
+    permissions: { state: async () => "granted", request: async () => ({}) },
+    app: { dock: { setIcon: async () => ({}) } }, window: { setOptions: async () => ({}) },
+    shell: { showItemInFolder: async () => {}, trashItem: async p => { const k = norm(p); if (await db()) await idb("readwrite", s => s.delete(k)); else mem.delete(k); } } };
+  window.claude = { use: async n => (n === "desktop" ? desktop : null) };
+  document.addEventListener("DOMContentLoaded", () => {
+    const e = document.getElementById("webHost"); if (e) e.textContent = location.host;
+    const i = document.getElementById("liveI"), t = document.getElementById("liveTip");
+    if (i && t) {
+      const flip = ev => { ev.stopPropagation(); t.hidden = !t.hidden; };
+      i.addEventListener("click", flip); i.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); flip(ev); } else if (ev.key === "Escape") t.hidden = true; });
+      document.addEventListener("click", () => { t.hidden = true; });
+    }
+  });
+})();
+</script>
+<script type="module">
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const q = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const DIR = "~/Documents/FermentCUBE";
+const SVC = "FermentCUBE-logger";
+const COL = { sg: "var(--sg)", temp: "var(--temp)", psi: "var(--psi)", bub: "var(--bub)", bubl: "#1f9d8f", pg: "var(--sg)" };
+const NS = "http://www.w3.org/2000/svg";
+
+let desktop = null, hasFs = false, hasExec = false;
+const S = {
+  cfg: { host: location.host, user: "admin", every: 30, keep: true, active: null },
+  brew: null, brews: [], live: {}, timer: null, polys: [],
+  tab: "brew", show: { sg: true, temp: true, psi: true, bub: true, bubl: false, pg: true }, mem: false
+};
+
+/* every brew has its own logger connection and its own live state; the S.xxx names below always mean the brew on the screen */
+const RT = {};
+const rtOf = b => RT[b.id] || (RT[b.id] = { pw: "", raw: "", rawTotal: 0, clearTotal: 0, plug: {}, set: null, histOk: undefined, hsInfo: undefined, rootRead: false, rootErr: "", rootLen: 0, cycleS: 180, busy: false, conn: "off", lastRead: 0, lastTry: 0, pn: 0, on: false });
+for (const k of ["pw", "raw", "rawTotal", "clearTotal", "plug", "set", "histOk", "hsInfo", "rootRead", "rootErr", "rootLen", "cycleS", "busy", "conn", "lastRead", "pn", "on"])
+  Object.defineProperty(S, k, { get() { return S.brew ? rtOf(S.brew)[k] : undefined; }, set(v) { if (S.brew) rtOf(S.brew)[k] = v; } });
+const adopt = b => {                                  // brews saved by older versions had no logger of their own
+  if (b.host === undefined) { b.host = S.cfg.host; b.user = S.cfg.user; }
+  if (b.on === undefined) b.on = !!b.logTotal;
+  if (window.__WEB && !b.archived && !b.example) b.on = true;
+  return b;
+};
+const slug = s => (s || "brew").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "brew";
+const pad = n => String(n).padStart(2, "0");
+const toLocalInput = ms => { if (!ms) return ""; const d = new Date(ms); return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const fromLocalInput = v => {                       // dd.mm.yyyy hh:mm (dd.mm.yy, - or / and a missing time also work)
+  const m = String(v || "").trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2}|\d{4})(?:[ T,]+(\d{1,2})[:.](\d{2}))?$/);
+  if (!m) return null;
+  const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], d = new Date(y, +m[2] - 1, +m[1], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0);
+  return isNaN(d.getTime()) || d.getMonth() !== +m[2] - 1 ? null : d.getTime();
+};
+const num = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(x) ? x : null; };
+const sgOf = v => { let x = num(v); if (x === null || x <= 0) return null; if (x > 20) x /= 1000; return (x > 0.98 && x < 1.25) ? x : null; };
+const f = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? "-" : v.toFixed(d);
+const fmtDur = ms => { if (ms === null || !isFinite(ms)) return "-"; const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? d + " d " + h + " h" : h ? h + " h " + (m % 60) + " min" : (m % 60) + " min"; };
+const fmtDT = ms => ms ? new Date(ms).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
+
+/* ---------- disk ---------- */
+async function sh(cmd, input, timeout = 15000) { return desktop.childProcess.exec(cmd, { input, timeout }); }
+async function saveJson(path, obj) { if (!hasFs) return; try { await desktop.fs.mkdir(DIR, { recursive: true }); await desktop.fs.writeFile(path, JSON.stringify(obj)); } catch (e) { showMsg("Could not save: " + e.message); } }
+async function loadJson(path) { try { return JSON.parse(await desktop.fs.readFile(path, "utf8")); } catch (e) { return null; } }
+const saveTs = {};
+function saveSoon(b = S.brew) { if (!b) return; if (b.placeholder) { b.placeholder = false; if (!b.archived) S.live[b.id] = b; } clearTimeout(saveTs[b.id]); saveTs[b.id] = setTimeout(() => saveBrew(b), 800); }
+async function saveBrew(b = S.brew) { if (window.__WEB) wsStage(); if (b && hasFs && !b.placeholder) await saveJson(DIR + "/" + b.id + ".json", b); }
+async function saveCfg() { if (hasFs) await saveJson(DIR + "/settings.json", S.cfg); if (window.__WEB) wsStage(); }
+const KNOWN = new Map();      // loggers used before: "user@host" -> { host, user }
+function remember(host, user) { host = (host || "").trim(); user = (user || "admin").trim() || "admin"; if (!host) return false; const k = user + "@" + host; if (KNOWN.has(k)) return false; KNOWN.set(k, { host, user }); S.cfg.known = [...KNOWN.values()]; return true; }
+function fillKnown() {
+  const sel = $("cKnown"), cur = ($("cUser").value.trim() || "admin") + "@" + $("cHost").value.trim(), items = [...KNOWN.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  $("knownRow").hidden = !items.length;
+  sel.innerHTML = '<option value="">Pick one of your loggers...</option>' + items.map(([k, v]) => '<option value="' + k.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";") + '"' + (k === cur ? " selected" : "") + ">" + v.host.replace(/[&<>]/g, "") + (v.user !== "admin" ? "  (" + v.user.replace(/[&<>]/g, "") + ")" : "") + "</option>").join("");
+}
+async function listBrews() {
+  if (!hasFs) return S.brews.map(b => ({ id: b.id, name: b.name, archived: !!b.archived }));
+  let ents = []; try { ents = await desktop.fs.readdir(DIR); } catch (e) { return []; }
+  const out = [];
+  for (const e of ents) if (e.isFile && e.name.endsWith(".json") && e.name !== "settings.json") {
+    const b = await loadJson(DIR + "/" + e.name); if (b && b.id && b.host) remember(b.host, b.user); if (b && b.id) out.push({ id: b.id, name: b.name || b.id, created: b.created || 0, archived: !!b.archived });
+  }
+  return out.sort((a, b) => (b.created || 0) - (a.created || 0));
+}
+function newBrewObj(name) {
+  const now = Date.now();
+  return { id: slug(name) + "-" + now.toString(36), name: name || "New brew", created: now, vol: null, og: null, fg: null,
+    start: now, startAuto: true, end: null, samples: [], logTotal: 0, carry: "", expect: false, example: false };
+}
+
+/* ---------- keychain ---------- */
+const kcAcct = b => (b.user || "admin") + "@" + (b.host || "");
+async function kcGet(b) { for (const a of [kcAcct(b), b.user || "admin"]) { try { const r = await sh("/usr/bin/security find-generic-password -a " + q(a) + " -s " + q(SVC) + " -w"); if (r.code === 0) return r.stdout.replace(/\n$/, ""); } catch (e) {} } return ""; }
+async function kcSet(pw) { try { await sh("/usr/bin/security add-generic-password -U -a " + q(kcAcct(S.brew)) + " -s " + q(SVC) + " -w " + q(pw)); } catch (e) { showMsg("Could not use the Keychain: " + e.message); } }
+async function kcDel() { try { await sh("/usr/bin/security delete-generic-password -a " + q(kcAcct(S.brew)) + " -s " + q(SVC)); } catch (e) {} }
+
+/* ---------- logger ---------- */
+async function curlGet(path, b = S.brew) {
+  const url = "http://" + (b.host || "").trim() + path;
+  const esc = s => s.replace(/(["\\])/g, "\\$1");
+  const conf = 'user = "' + esc(b.user || "admin") + ":" + esc(rtOf(b).pw) + '"\n';
+  let r;
+  try { r = await sh("/usr/bin/curl -sS -i --max-time 10 --config - " + q(url), conf, 16000); }
+  catch (e) { throw new Error("Could not run curl: " + e.message); }
+  if (r.code !== 0) {
+    const m = (r.stderr || "").trim();
+    throw new Error(/resolve|could not/i.test(m) ? "Cannot find the logger at " + b.host + ". Check the address and that you are on the same Wi-Fi." : m || "curl failed (" + r.code + ")");
+  }
+  const out = r.stdout, cut = out.search(/\r?\n\r?\n/);
+  const head = cut < 0 ? out : out.slice(0, cut);
+  const body = cut < 0 ? "" : out.slice(cut).replace(/^\r?\n\r?\n/, "");
+  const st = (head.match(/^HTTP\/[\d.]+ (\d+)/) || [])[1];
+  if (st === "401") throw new Error("The logger refused the web login. Check the user and password under Logger.");
+  if (st !== "200") throw new Error("The logger answered HTTP " + (st || "?") + ".");
+  const total = parseInt((head.match(/^x-total:\s*(\d+)/im) || [])[1], 10);
+  return { head, body, total: isFinite(total) ? total : null };
+}
+
+async function rootGet(b = S.brew) {                  // the logger's overview and settings page: /simple from firmware 1.4, / before that
+  const c = rtOf(b);
+  if (c.rootPath !== "/") {
+    try { const r = await curlGet("/simple", b); c.rootPath = "/simple"; return r; }
+    catch (e) { if (!/HTTP 404/.test(e.message)) throw e; c.rootPath = "/"; }
+  }
+  return curlGet("/", b);
+}
+function scanLine(b, line) {
+  let m;
+  if (/Data start/.test(line)) { b.cyc = {}; return; }
+  const c = b.cyc || (b.cyc = {});
+  if ((m = line.match(/^Heating is using : (\S+)/))) c.hu = m[1];
+  else if ((m = line.match(/^Cooling is using : (\S+)/))) c.cu = m[1];
+  else if ((m = line.match(/^Hysteresis = ([\d.]+)/))) c.hy = +m[1];
+  else if ((m = line.match(/^Temp[_ ]diff(?:er)?ence = ([\d.]+)/))) c.df = +m[1];
+  else if (/^COOLING$/.test(line)) c.a = "cool";
+  else if (/^Heating!!$/.test(line)) c.a = "heat";
+  else if (/^Relay (?:awa?i?ting|waiting)/.test(line)) c.a = "idle";
+  else if (/Settemp cannot be set lower 0/.test(line)) c.a = "off";
+  else if ((m = line.match(/^(shelly|tasmota|sonoff)\b.*?(heat|cool)\w*.*?:\s*(-?\d+)\s*$/i))) (c.codes || (c.codes = [])).push([m[2][0].toLowerCase(), /stop/i.test(line) ? 1 : 0, +m[3]]);
+  if ((m = line.match(/Settemp = (-?[\d.]+)/)) || (m = line.match(/set temp (-?[\d.]+) C/))) c.st = +m[1];
+}
+function parseLog(brew, text) {
+  const all = (brew.carry || "") + text;
+  const lines = all.split("\n");
+  brew.carry = lines.pop();                           // incomplete last line waits for the next read
+  const out = [];
+  for (let line of lines) {
+    line = line.replace(/\r$/, "").trim();
+    if (brew.expect && line.startsWith("{")) {
+      brew.expect = false;
+      try {
+        const j = JSON.parse(line);
+        if (isFinite(j.bpm)) {
+          const smp = { bpm: +j.bpm, temp: isFinite(j.temp) ? +j.temp : null, psi: isFinite(j.psi) ? +j.psi : (isFinite(j.pressure) ? +j.pressure : null), sg: isFinite(j.gravity) && j.gravity > 0.5 ? +j.gravity : null };
+          if (/^CUBE\d+$/.test(String(j.name || "")) && brew.lid !== j.name) { brew.lid = j.name; }      // older firmware: the id is in every data line
+          if (brew.cyc && Object.keys(brew.cyc).length) smp.pg = brew.cyc;
+          out.push(smp);
+        }
+      } catch (e) {}
+      brew.cyc = {};
+      continue;
+    }
+    scanLine(brew, line);
+    if (line.startsWith("JSON:")) brew.expect = true;
+  }
+  return out;
+}
+
+async function poll(b) {
+  b = b && b.id ? b : S.brew;
+  if (!b || !hasExec || b.archived || b.example) return;
+  const c = rtOf(b), sel = () => b === S.brew;
+  if (c.busy) return;
+  c.busy = true;
+  try {
+    const first = !b.logTotal || !c.rootRead;
+    const due = c.nextAt && Date.now() > c.nextAt + 4000 && Date.now() - (c.nsTry || 0) > 15000;   // a new cycle should have started: read the overview again for the exact time
+    if (first || due || (sel() && S.tab === "plug") || (c.pn = (c.pn || 0) + 1) % 10 === 0) {
+      c.nsTry = Date.now();                   // the overview page gives the cycle length, the plug status and the plug settings
+      try { const r0 = await rootGet(b); const m = r0.body.match(/data-c='(\d+)'/); if (m) c.cycleS = +m[1]; const po = parseRoot(r0.body); c.rootErr = po.errs ? po.errs.join("; ") : ""; c.rootLen = po.len; c.nextAt = po.nsCycle ? Date.now() + (po.nsCycle - po.nsSince) * 1000 : null; takeRoot(po, b); c.rootRead = true; if (po.bfBatch !== null && po.bfBatch !== undefined) BFHAVE[hostKey(b)] = { b: po.bfBatch, o: po.bfOv === undefined || po.bfOv === null ? "" : po.bfOv };
+      { const nb = po.bubOn, np = po.presOn; if ((nb !== undefined && b.bubOn !== nb) || (np !== undefined && b.presOn !== np)) { if (nb !== undefined) b.bubOn = nb; if (np !== undefined) b.presOn = np; saveSoon(b); } }
+      { const nl = po.lid, nh = po.hn; if ((nl && b.lid !== nl) || (nh && b.hname !== nh)) { if (nl) b.lid = nl; if (nh) b.hname = nh; saveSoon(b); } }
+      bfPush(b); if (sel()) setTimeout(render, 0); } catch (e) { c.rootErr = e.message; if (/refused|Cannot find/.test(e.message)) throw e; }
+    }
+    if (first) { c.raw = ""; c.rawTotal = 0; c.clearTotal = 0; }
+    const from = b.logTotal || 0;
+    const r = await curlGet("/log?from=" + from, b);
+    const bytes = new TextEncoder().encode(r.body).length;
+    if (r.total !== null && (r.total < from || bytes < r.total - from)) { b.carry = ""; b.expect = false; }   // logger restarted, or some of the log was overwritten
+    c.raw = (c.raw + r.body).slice(-150000); c.rawTotal += r.body.length;
+    let got = parseLog(b, r.body);
+    if (r.total !== null) b.logTotal = r.total;
+    let hs = 0;
+    try { hs = await syncHistory(b); } catch (e) { if (c.histOk !== false) throw e; }
+    if (c.histOk === true) got = [];                  // the logger's own history is used for the readings, the log only feeds the Serial and Plug tabs
+    const now = Date.now(), step = c.cycleS * 1000;
+    got.forEach((s, i) => { s.t = now - (got.length - 1 - i) * step; if (got.length > 1) s.est = true; });
+    if (b.startAuto && !b.samples.length && got.length && got[0].t < b.start) b.start = got[0].t;   // readings the logger already holds belong to this brew
+    got.forEach(s => b.samples.push(s));
+    c.lastRead = now; c.conn = "ok"; c.err = "";
+    if (sel()) hideMsg();
+    if (got.length || hs) saveSoon(b);
+    if (sel()) { if (got.length || hs) render(); else renderStatus(); renderAux(); }
+    renderStrip();
+  } catch (e) {
+    c.conn = "bad"; c.err = e.message;
+    if (sel()) { showMsg(e.message); renderStatus(); }
+    renderStrip();
+  } finally { c.busy = false; }
+}
+function startPolling(b = S.brew) {
+  const c = rtOf(b);
+  c.on = true; c.histOk = undefined; c.rootRead = false; c.conn = "wait"; c.lastTry = Date.now();
+  renderStatus(); renderStrip(); poll(b);
+}
+function stopPolling(b = S.brew) { const c = rtOf(b); c.on = false; c.conn = "off"; renderStatus(); renderStrip(); }
+function tick() {                                      // every running brew is read in the background, each at its own time
+  const now = Date.now();
+  if (S.brew && S.brew.placeholder && hasFs && !tick.chk) {   // the empty stand-in brew: leave it as soon as real brews are on disk
+    tick.chk = true; listBrews().then(l => { if (l.length) return refreshBrewSel(); }).catch(() => {}).finally(() => { tick.chk = false; });
+  }
+  for (const b of Object.values(S.live)) {
+    const c = rtOf(b); if (!c.on || b.archived || c.busy) continue;
+    const every = ((b === S.brew && S.tab === "serial") ? 5 : Math.max(10, S.cfg.every || 30)) * 1000;
+    if (now - c.lastTry >= every - 600) { c.lastTry = now; poll(b); }
+  }
+}
+function setTab(t) {
+  S.tab = t;
+  for (const n of ["brew", "plug", "serial", "set"]) { $("tab-" + n).hidden = n !== t; $("t-" + n).setAttribute("aria-selected", n === t ? "true" : "false"); }
+  if (t === "brew") render(); else renderAux();
+  if (t === "set" && !S.set) loadSettings();
+  if (S.on) { rtOf(S.brew).lastTry = Date.now(); poll(); }
+  setTimeout(() => { if (t === "brew") render(); }, 0);
+}
+/* ---------- the Brewfather batch of a brew: the logger follows the newest running brew that has one ---------- */
+let bfT = null;
+const BFHAVE = {};                                // the batch number each logger had when we last looked, by host
+const hostKey = b => (b.host || "").trim().toLowerCase();
+const bfOk = b => /^\d+$/.test(String(b.bf ?? "").trim());
+const ovOk = b => /^-?\d+([.,]\d+)?$/.test(String(b.ov ?? "").trim());
+const ovTxt = b => ovOk(b) ? String(b.ov).trim().replace(",", ".") : "";
+function bfWanted(host) {
+  const seen = new Set(), c = [];
+  for (const b of [...Object.values(S.live), S.brew]) {
+    if (!b || seen.has(b.id)) continue; seen.add(b.id);
+    if (!b.archived && !b.end && !b.example && !b.placeholder && hostKey(b) === host && (bfOk(b) || ovOk(b))) c.push(b);
+  }
+  c.sort((x, y) => (y.created || y.start || 0) - (x.created || x.start || 0));
+  return c[0] || null;
+}
+function bfPushHost(b) { const w = b && bfWanted(hostKey(b)); renderBfNote(); if (w) bfPush(w, true); }   // a brew was archived, finished or deleted: the logger may need another batch now
+function renderBfNote() {
+  const n = $("bfNote"), b = S.brew; if (!n || !b) return;
+  const own = String(b.bf ?? "").trim(), ov = String(b.ov ?? "").trim(), w = bfWanted(hostKey(b));
+  let t = !own && !ov ? "Batch number: the Brewfather batch the set temperature comes from. Empty = leave the logger as it is. 0 = Brewfather off. An own set temperature (in the unit the logger uses) is used instead of Brewfather."
+    : (own && !bfOk(b)) || (ov && !ovOk(b)) ? "Type the batch number as a whole number and the temperature as a number."
+    : b.archived || b.end ? "This brew is finished, so the logger does not use its batch number or set temperature."
+    : w && w.id !== b.id ? "The logger follows the newer brew \u201c" + (w.name || "New brew") + "\u201d (" + (ovOk(w) ? "own set temperature " + ovTxt(w) : "batch " + String(+w.bf)) + "), not this one."
+    : ovOk(b) ? "The logger uses this own set temperature, Brewfather is not used."
+    : "The logger follows this batch for the set temperature.";
+  n.textContent = t;
+}
+async function bfPush(b, force) {               // send the numbers to the logger, only what differs
+  if (!b || !b.host) return;
+  const w = bfWanted(hostKey(b)); if (!w) { renderBfNote(); return; }
+  const c = rtOf(b), P = c.plug || {}, h = hostKey(b), H = BFHAVE[h];
+  if (!H) return;                                                           // not read yet
+  const f = [];
+  if (bfOk(w) && H.b !== null && H.b !== undefined && String(+String(w.bf).trim()) !== String(+String(H.b).trim() || 0)) f.push(["bf_batch", String(+String(w.bf).trim())]);
+  if (H.o !== null && H.o !== undefined && ovTxt(w) !== String(H.o).trim().replace(",", ".")) f.push(["set_override", ovTxt(w)]);
+  if (!f.length || (!force && Date.now() - (c.bfTry || 0) < 60000)) return;
+  c.bfTry = Date.now();
+  try {
+    const r = await curlPost(f, "/save", b);
+    const txt = r.body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    if (r.status === 200 && !/Not saved|Could not write/i.test(txt)) { for (const [k, v] of f) { if (k === "bf_batch") H.b = v; else H.o = v; } c.nsTry = 0; c.bfErr = ""; }
+    else c.bfErr = r.status === 401 ? "The logger refused the user name or password." : "The logger did not save the set temperature settings: " + (txt || "HTTP " + r.status);
+  } catch (e) { c.bfErr = "Could not send the Brewfather settings: " + e.message; }
+  if (b === S.brew) { renderBfNote(); if (S.tab === "plug") renderPlug(); if (c.bfErr) showMsg(c.bfErr); }
+}
+function parseRoot(html) {
+  const o = {}, tryDo = fn => { try { fn(); } catch (e) { (o.errs || (o.errs = [])).push(e.message); } };   // one failing part must not hide the others
+  const sel = n => { const mm = html.match(new RegExp("<select name='" + n + "'>([\\s\\S]*?)</select>")); if (!mm) return null; const x = mm[1].match(/<option value='([^']*)' selected/); return x ? x[1] : "no"; };
+  const inp = n => { const k = html.indexOf("name='" + n + "'"); if (k < 0) return null; const e = html.indexOf(">", k), m2 = html.slice(k, e).match(/value='([^']*)'/); return m2 ? m2[1] : null; };
+  tryDo(() => { const m = html.match(/WiFi SmartPlug is:<\/td><td>([\s\S]*?)<\/td>/); if (m) o.status = m[1].replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim(); });
+  tryDo(() => {                                                      // the bracket the logger itself puts after the gravity
+    const k = html.indexOf(">Gravity</td><td>"); if (k < 0) return;
+    const e = html.indexOf("</tr>", k), row = html.slice(k, e < 0 ? k + 2000 : e), b = row.match(/<small[^>]*>\(([^)<]*)\)<\/small>/);
+    if (b && !/^(avg|average)/i.test(b[1])) o.gsrc = b[1].trim();
+  });
+  tryDo(() => { const m = html.match(/(RAPT|Tilt|iSPINDEL|Probe) temp<\/td>/); if (m) o.tsrc = m[1] === "RAPT" ? "RAPT Pill" : m[1] === "iSPINDEL" ? "iSPINDEL" : m[1] === "Tilt" ? "Tilt" : "probe"; });
+  tryDo(() => {                                                      // the same rule as the logger: the setting says which hydrometer, also while no gravity has arrived yet
+    o.tilt = inp("TILT"); if (o.tilt === null) return;
+    const t = o.tilt.trim(), v = parseInt(t, 10), col = ["", "Red", "Green", "Black", "Purple", "Orange", "Blue", "Yellow", "Pink"];
+    const g = t.includes(":") ? "RAPT Pill" : !v ? "" : v >= 1 && v <= 8 ? "Tilt " + col[v] : v === 100 ? "RAPT Pill" : v > 1000 ? "iSPINDEL" : null;
+    if (g !== null) o.gsrc = g;
+    if (o.tsrc === "Tilt" && /^Tilt /.test(o.gsrc || "")) o.tsrc = o.gsrc;
+    if (!o.tsrc && g) o.tsrc = g;
+  });
+  tryDo(() => { const m = html.match(/id='ns' data-s='(\d+)' data-c='(\d+)'/); if (m) { o.nsSince = +m[1]; o.nsCycle = +m[2]; } else o.nsCycle = 0; });   // seconds since the last send, and the cycle length
+  tryDo(() => { o.heatType = sel("temp_control"); o.coolType = sel("temp_control1"); o.heatIp = inp("ip_heating"); o.coolIp = inp("ip_cooling"); o.hyst = inp("hysteresis"); });
+  tryDo(() => {                                                      // the Brewfather row: batch number and what the logger gets from Brewfather
+    o.bfBatch = inp("bf_batch"); o.bfOv = inp("set_override");
+    const lm = html.match(/id='lid'[^>]*data-id='([^']*)'/); if (lm) o.lid = lm[1];       // the logger's own number, CUBE and digits
+    const hv = inp("host_name"); if (hv) o.hn = hv;
+    const sv = parseFloat(inp("sensitivity")), bv = parseFloat(inp("baseline_volt")), pf = parseFloat(inp("PSI_faktor"));   // what the logger has switched on
+    if (isFinite(sv)) o.bubOn = sv !== 0;
+    if (isFinite(bv) && isFinite(pf)) o.presOn = bv !== 0 && pf !== 0;
+    const m = html.match(/Brewfather set temp<\/td><td>([\s\S]*?)<div/);
+    if (m) o.bf = m[1].replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  });
+  o.len = html.length;
+  return o;
+}
+function takeRoot(o, b = S.brew) {
+  const c = rtOf(b), before = (c.plug || {}).gsrc + "|" + (c.plug || {}).tsrc;
+  c.plug = Object.assign(c.plug || {}, o);
+  if (before !== c.plug.gsrc + "|" + c.plug.tsrc && b === S.brew) setTimeout(render, 0);
+  const p = b.plugcfg || (b.plugcfg = { heat: { type: "no", ip: "" }, cool: { type: "no", ip: "" } });
+  if (!p.heat.ip && o.heatIp) { p.heat.ip = o.heatIp; if (o.heatType) p.heat.type = o.heatType; }
+  if (!p.cool.ip && o.coolIp) { p.cool.ip = o.coolIp; if (o.coolType) p.cool.type = o.coolType; }
+  if (b === S.brew) fillPlugForm();
+}
+
+/* Longest gap between two readings that still counts as bubbles being counted (longer gaps are taken as the logger being off).
+   Three times the usual gap of this brew, so a brew with 15 minute readings is not cut short by a shorter cycle set on the logger now. */
+function capFor(rows) {
+  const g = []; for (let i = 1; i < rows.length; i++) g.push(rows[i].t - rows[i - 1].t);
+  g.sort((x, y) => x - y);
+  const med = g.length ? g[g.length >> 1] : 0;
+  return Math.max(S.cycleS * 1000, med) * 3;
+}
+
+/* ---------- gravity from the bubble counts ---------- */
+function polySeries(rows, vol, p, R) {
+  R.polyMsg = ""; if (!p || !p.on) return null;
+  if (p.v !== 3) {                                   // the slope is now in gravity points (1 point = 0.001 SG) per bubble/liter
+    const old = num(p.slope), was = p.v;
+    p.v = 3;
+    if (old !== null && was === 2) { p.was = p.slope; p.slope = String(+(old * 1000).toPrecision(3)); $("pSlope").value = p.slope; }
+    else if (old !== null && old >= 0.005 && S.cycleS) { p.was = p.slope; p.slope = String(+(old * 1000 / (S.cycleS / 60)).toPrecision(3)); $("pSlope").value = p.slope; }
+    saveBrew(S.brew);
+  }
+  const k = num(p.slope);
+  if (R.og === null) { R.polyMsg = "Enter the start OG under Brew first."; return null; }
+  if (!vol) { R.polyMsg = "Enter the amount in litres under Brew first."; return null; }
+  const capMs = capFor(rows);
+  if (k === null) { R.polyMsg = "Type the polynomial, for example 0.0075."; return null; }
+  const out = []; let skipped = 0, sum = 0, pv = null;
+  for (const s of rows) {
+    const dt = pv === null ? S.cycleS * 1000 : Math.min(s.t - pv, capMs); pv = s.t;
+    sum += s.bpm * dt / 60000 / vol;                 // bubbles counted so far per liter, the same number as "Sum bubbles/liter"
+    const v = R.og - k * sum / 1000;
+    if (v < 0.98 || v > R.og + 0.02) skipped++; else out.push({ t: s.t, v });
+  }
+  R.polyMsg = skipped ? skipped + " of " + rows.length + " readings give a gravity below 0.98 and are left out. Check the polynomial." : "";
+  return out.length ? out : null;
+}
+
+/* ---------- numbers ---------- */
+function window_() {
+  const b = S.brew, t0 = b.start || (b.samples[0]?.t ?? Date.now()), t1 = b.end || Date.now();
+  return { t0, t1, run: !b.end, rows: b.samples.filter(s => s.t >= t0 && s.t <= t1 + 60000) };
+}
+const plato = sg => -616.868 + 1111.14 * sg - 630.272 * sg * sg + 135.997 * sg ** 3;
+function compute() {
+  const b = S.brew, w = window_(), rows = w.rows, vol = num(b.vol), og = sgOf(b.og);
+  const last = rows.length ? rows[rows.length - 1] : null;
+  const gl = [...rows].reverse().find(s => s.sg !== null);
+  let fg = sgOf(b.fg), fgAuto = false;
+  if (fg === null && gl) { fg = gl.sg; fgAuto = true; }
+  const R = { w, rows, vol, og, fg, fgAuto, last, curSg: gl ? gl.sg : null };
+  // bubbles
+  let tot = 0, peak = null, peakT = null, prev = null;
+  const capMs = capFor(rows);
+  for (const s of rows) {
+    const dt = prev === null ? S.cycleS * 1000 : Math.min(s.t - prev, capMs);
+    tot += s.bpm * dt / 60000; prev = s.t;
+    if (peak === null || s.bpm > peak) { peak = s.bpm; peakT = s.t; }
+  }
+  R.bubTotal = rows.length ? tot : null; R.bpmPeak = peak; R.bpmPeakT = peakT;
+  const day = rows.filter(s => s.t >= w.t1 - 86400000);
+  R.bpm24 = day.length ? day.reduce((a, s) => a + s.bpm, 0) / day.length : null;
+  // gravity trend
+  const g = rows.filter(s => s.sg !== null);
+  if (g.length > 1) {
+    const e = g[g.length - 1], ref = [...g].reverse().find(s => e.t - s.t >= 86400000) || g[0];
+    const days = (e.t - ref.t) / 86400000;
+    R.sgPerDay = days > 0.2 ? (e.sg - ref.sg) / days : null;
+  }
+  // temperature / pressure
+  const T = rows.map(s => s.temp).filter(v => v !== null), P = rows.map(s => s.psi).filter(v => v !== null);
+  R.tMin = T.length ? Math.min(...T) : null; R.tMax = T.length ? Math.max(...T) : null; R.tAvg = T.length ? T.reduce((a, v) => a + v, 0) / T.length : null;
+  R.pMax = P.length ? Math.max(...P) : null; R.hasP = P.some(v => Math.abs(v) > 0.05); R.hasT = T.length > 0; R.hasG = g.length > 0; R.hasB = rows.some(s => s.bpm > 0);
+  R.poly = polySeries(rows, vol, b.poly, R);
+  R.lsum = null; if (vol) { let q = 0, pv = null; R.lsum = rows.map(r => { const dt = pv === null ? S.cycleS * 1000 : Math.min(r.t - pv, capMs); pv = r.t; q += r.bpm * dt / 60000 / vol; return { t: r.t, v: q }; }); }   // bubbles counted since brew start (bubbles/min x minutes) per liter, same count as "Bubbles counted"
+  R.sumTot = R.lsum && R.lsum.length ? R.lsum[R.lsum.length - 1].v : null;
+  R.polyNow = R.poly && rows.length && R.poly[R.poly.length - 1].t === rows[rows.length - 1].t ? R.poly[R.poly.length - 1].v : null;   // none when the newest reading is out of range
+  // beer
+  R.op = og !== null ? plato(og) : null; R.fp = fg !== null ? plato(fg) : null;
+  if (og !== null && fg !== null && og > fg - 0.0001) {
+    R.abv = (og - fg) * 131.25;
+    R.abvAlt = (76.08 * (og - fg) / (1.775 - og)) * (fg / 0.794);
+    R.att = (og - fg) / (og - 1) * 100;
+    R.re = 0.1808 * R.op + 0.8192 * R.fp;
+    R.abw = R.abv * 0.79336 / fg;
+    R.kcal = ((6.9 * R.abw) + 4 * (R.re - 0.1)) * fg * 3.55 * (0.33 / 0.355) ; // kcal per 0.33 L, Daniels
+  }
+  return R;
+}
+
+/* ---------- render ---------- */
+function showMsg(t) { const m = $("msg"); m.textContent = t; m.hidden = false; }
+function hideMsg() { $("msg").hidden = true; }
+function renderStrip() {                                // one chip per running brew: which one is open, is its logger answering, and its latest readings
+  const el = $("strip"); if (!el) return;
+  const act = Object.values(S.live).filter(b => !b.archived && !b.example && !b.placeholder);
+  el.hidden = act.length < 2;
+  if (el.hidden) return;
+  el.innerHTML = act.map(b => {
+    const c = rtOf(b), l = b.samples[b.samples.length - 1];
+    const col = c.conn === "ok" ? "var(--ok)" : c.conn === "bad" ? "var(--bad)" : c.conn === "wait" ? "var(--warn)" : "var(--mute)";
+    const txt = l ? [l.temp !== null && l.temp !== undefined ? f(l.temp, 1) + " °C" : "", l.sg ? f(l.sg, 3) : ""].filter(Boolean).join(" · ") : "";
+    return '<button class="sc" data-id="' + b.id.replace(/"/g, "") + '" aria-current="' + (b === S.brew) + '" title="' + (c.err ? c.err.replace(/["<&]/g, "") : (b.host || "").replace(/["<&]/g, "")) + '"><span class="dot" style="background:' + col + '"></span><b>' + (b.name || b.id).replace(/[<&]/g, x => x === "<" ? "&lt;" : "&amp;") + "</b>" + (txt ? "<small>" + txt + "</small>" : "") + "</button>";
+  }).join("");
+  el.querySelectorAll(".sc").forEach(x => x.onclick = async () => { if (x.dataset.id !== S.brew.id) { await saveBrew(); await openBrew(x.dataset.id); } });
+}
+function nextTxt() {                                                // " · next send in 2:41" for the logger on screen
+  const c = S.brew && RT[S.brew.id], left = c && c.nextAt ? Math.round((c.nextAt - Date.now()) / 1000) : null;
+  if (S.conn !== "ok" || left === null) return "";
+  if (left > 0) return " · next send in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+  return left > -90 ? " · sending now" : "";
+}
+function renderWho() {                      // (CUBE12345 \u00b7 name.local): which logger this window is on, dimmed after the tabs
+  const el = $("who"), b = S.brew; if (!el) return;
+  if (!b || !b.host) { el.textContent = ""; return; }
+  const P = (rtOf(b).plug) || {}, id = P.lid || b.lid || "", hn = (P.hn || b.hname || "").trim();
+  const addr = hn ? hn + ".local" : b.host;
+  el.textContent = "(" + (id ? id + " \u00b7 " : "") + addr + ")";
+  el.title = "The logger this brew is read from" + (hn && b.host !== hn + ".local" ? " (" + b.host + ")" : "");
+}
+function renderStatus() {
+  renderWho();
+  const d = $("dot"), st = $("status");
+  d.className = "dot " + ({ ok: "ok", bad: "bad", wait: "wait" }[S.conn] || "");
+  st.textContent = S.conn === "ok" ? (window.__WEB ? "Live, last reading " : "Connected, last read ") + new Date(S.lastRead).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + nextTxt()
+    : S.brew?.archived ? "Archived, not reading" : S.conn === "wait" ? "Connecting..." : S.conn === "bad" ? "No connection" : (S.brew?.example ? "Example data" : "Not connected");
+}
+function srcTag(x) { return x ? ' <small style="font-weight:400;opacity:.8">(' + String(x).replace(/[<&>]/g, "") + ")</small>" : ""; }
+function tile(cls, k, v, u, sub) { return '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + v + (u ? "<small>" + u + "</small>" : "") + "</div>" + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div>"; }
+function avg60(rows, get, dec) {                       // like the logger's own page: the average of the readings from the last 60 minutes
+  const now = Date.now(), w = rows.filter(r => now - r.t <= 3600000 && get(r) !== null && get(r) !== undefined && isFinite(get(r)));
+  if (!w.length) return "";
+  const mins = Math.max(1, Math.round((now - w[0].t) / 60000));
+  return "avg " + Math.min(60, mins) + " min: " + f(w.reduce((a, r) => a + get(r), 0) / w.length, dec);
+}
+function srcDiagText() {
+  const p = S.plug || {};
+  if (!S.rootRead && !S.rootErr) return "";
+  if (p.gsrc || p.tsrc) return "";
+  return S.rootErr ? "The hydrometer in use could not be read from the logger page: " + S.rootErr
+    : "The logger page was read (" + (S.rootLen || 0) + " characters) but shows no eHydrometer in use" + (p.tilt !== undefined && p.tilt !== null ? " (setting is " + p.tilt + ")" : ", and the setting was not found on the page") + ".";
+}
+/* ---------- equipment and the polynomial of earlier brews ---------- */
+const escH = x => String(x ?? "").replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+let polyTs = null;
+function savePolysSoon() { clearTimeout(polyTs); polyTs = setTimeout(() => { if (hasFs) saveJson(DIR + "/polynomials.json", S.polys); if (window.__WEB) wsStage(); }, 600); }
+function recordPoly(R) {                                              // a brew with an end, an OG and an FG leaves its measured polynomial behind
+  const b = S.brew; if (!b || b.example || b.placeholder) return;
+  const i = S.polys.findIndex(r => r.id === b.id), old = i >= 0 ? S.polys[i] : null;
+  const ok = b.end && R.og !== null && R.fg !== null && R.og - R.fg >= 0.004 && R.sumTot > 0 && R.vol;
+  if (!R.rows.length) return;                                           // the readings are not loaded yet (a brew just arrived): leave the saved polynomial alone
+  if (!ok) { if (old) { S.polys.splice(i, 1); savePolysSoon(); } return; }
+  const rec = { id: b.id, name: b.name || b.id, end: b.end, equip: b.equip || "", poly: +((R.og - R.fg) * 1000 / R.sumTot).toPrecision(3), og: R.og, fg: R.fg, vol: R.vol, sum: Math.round(R.sumTot), out: old ? !!old.out : false };
+  if (old && JSON.stringify(old) === JSON.stringify(rec)) return;
+  if (old) S.polys[i] = rec; else S.polys.push(rec);
+  savePolysSoon();
+}
+const medianOf = a => { const v = [...a].sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
+const fmtPoly = v => +v.toPrecision(3);
+function eqChart(recs, cur, lo, hi, med) {
+  const W = 440, H = 130, L = 56, Rr = 10, T = 10, B = 22, pw = W - L - Rr, ph = H - T - B;
+  const vals = recs.map(r => r.poly), mn = Math.min(...vals), mx = Math.max(...vals), pad = (mx - mn) * 0.25 || mx * 0.1 || 0.001, a = Math.max(0, mn - pad), z = mx + pad;
+  const y = v => T + ph - (v - a) / (z - a) * ph, x = i => L + (recs.length < 2 ? pw / 2 : i / (recs.length - 1) * pw);
+  let o = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;max-width:520px;display:block">';
+  o += '<text x="' + (L - 6) + '" y="' + (y(z) + 9) + '" text-anchor="end" fill="var(--mute)" font-size="10.5">' + fmtPoly(z) + '</text><text x="' + (L - 6) + '" y="' + (y(a) + 3) + '" text-anchor="end" fill="var(--mute)" font-size="10.5">' + fmtPoly(a) + "</text>";
+  o += '<line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (T + ph) + '" stroke="var(--line)"/><line x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="var(--line)"/>';
+  if (lo !== null) o += '<rect x="' + L + '" y="' + y(hi) + '" width="' + pw + '" height="' + Math.max(1, y(lo) - y(hi)) + '" fill="var(--accent)" opacity=".13"/><line x1="' + L + '" x2="' + (L + pw) + '" y1="' + y(med) + '" y2="' + y(med) + '" stroke="var(--accent)" stroke-dasharray="4 3"/><text x="' + (L + pw) + '" y="' + (y(med) - 4) + '" text-anchor="end" fill="var(--accent)" font-size="10.5">median ' + fmtPoly(med) + "</text>";
+  recs.forEach((r, i) => {
+    o += '<circle cx="' + x(i) + '" cy="' + y(r.poly) + '" r="4.5" ' + (r.out ? 'fill="none" stroke="var(--mute)"' : 'fill="var(--accent)"') + (cur && r.id === cur ? ' stroke="var(--fg)" stroke-width="2"' : "") + "><title>" + escH(r.name) + ": " + r.poly + "</title></circle>";
+    o += '<text x="' + x(i) + '" y="' + (H - 7) + '" text-anchor="middle" fill="var(--mute)" font-size="10">' + (i + 1) + "</text>";
+  });
+  return o + "</svg>";
+}
+/* Suggested polynomial from headspace and fermenter material (own measurements, 15 to 30 % headspace):
+   plastic 0.002 + 0.0002 x headspace %, metal 0.003 more. */
+function hintOf(b, eq) {
+  if (!eq) return null;
+  const txt = (eq.ferm || "") + " " + (eq.name || "");
+  const vol = +String(eq.volL || (txt.match(/(\d+(?:[.,]\d+)?)\s*(?:l\b|liter|litre)/i) || [])[1] || "").replace(",", ".");
+  const mat = eq.mat || (/metal|steel|stainless|alu/i.test(txt) ? "metal" : /plastic|pet\b|hdpe|bucket/i.test(txt) ? "plastic" : "");
+  const amt = +String(b.vol ?? "").replace(",", ".");
+  if (!(vol > 0) || !mat || !(amt > 0)) return { miss: [!(vol > 0) ? "the fermenter volume" : "", !mat ? "the fermenter material" : "", !(amt > 0) ? "Amount, litres" : ""].filter(Boolean) };
+  const hs = (vol - amt) / vol * 100;
+  if (hs < 0 || hs >= 100) return { bad: "Amount (" + amt + " L) does not fit in " + vol + " L" };
+  const v = +(0.002 + 0.0002 * hs + (mat === "metal" ? 0.003 : 0)).toPrecision(2);
+  return { v, hs, mat, vol, amt, out: hs < 15 || hs > 30 };
+}
+function renderHint(b, eq) {
+  const el = $("eqHint"), h = hintOf(b, eq);
+  if (!h) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  if (h.bad) { el.innerHTML = '<p class="note" style="margin:0">' + escH(h.bad) + ".</p>"; return; }
+  if (h.miss) { el.innerHTML = '<p class="note" style="margin:0">Suggested polynomial from headspace: needs ' + h.miss.map(escH).join(" and ") + ".</p>"; return; }
+  el.innerHTML = '<p style="margin:0 0 6px">Suggested polynomial from headspace: <b>' + h.v + "</b> (" + h.mat + ", " + f(h.amt, 1) + " L in " + f(h.vol, 0) + " L = " + f(h.hs, 0) + " % headspace)." + (h.out ? ' <span class="note">Outside 15 to 30 % headspace this is an extrapolation, so use your own experience.</span>' : "") + '</p><div class="row"><button id="eqHintUse" class="sm">Use ' + h.v + "</button></div>";
+  $("eqHintUse").onclick = () => { $("pSlope").value = String(h.v); $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
+}
+function renderEquip(R) {
+  const b = S.brew, sel = $("eqSel"), eqs = S.cfg.equip || [];
+  sel.innerHTML = '<option value="">No equipment chosen</option>' + eqs.map(e => '<option value="' + escH(e.id) + '"' + (e.id === b.equip ? " selected" : "") + ">" + escH(e.name || "Equipment") + "</option>").join("") + '<option value="__new">New equipment...</option>';
+  const eq = eqs.find(e => e.id === b.equip);
+  renderHint(b, eq);
+  $("eqEditBtn").hidden = !eq || !$("eqEdit").hidden;
+  const out = $("eqStat");
+  if (!eq) { out.innerHTML = '<p class="note" style="margin:0">Choose the equipment this brew uses. When a brew has an end, an OG and a gravity, its measured polynomial is saved with the equipment, and the next brew on the same equipment can use them.</p>'; return; }
+  const all = S.polys.filter(r => r.equip === eq.id).sort((x, y) => (x.end || 0) - (y.end || 0)), inc = all.filter(r => !r.out), others = inc.filter(r => r.id !== b.id);
+  if (!all.length) { out.innerHTML = '<p class="note" style="margin:0">No finished brews with this equipment yet. Set a Brew end on a brew that has an OG and a gravity, and its polynomial is saved here.</p>'; return; }
+  const v = others.map(r => r.poly), med = medianOf(v), lo = v.length ? Math.min(...v) : null, hi = v.length ? Math.max(...v) : null;
+  let h = "";
+  if (v.length) {
+    const mean = v.reduce((a, c) => a + c, 0) / v.length, sd = v.length > 1 ? Math.sqrt(v.reduce((a, c) => a + (c - mean) ** 2, 0) / (v.length - 1)) : null;
+    h += '<p style="margin:0 0 6px"><b>' + v.length + " brew" + (v.length > 1 ? "s" : "") + "</b> with this equipment (this brew not counted). Median <b>" + fmtPoly(med) + "</b>, lowest " + fmtPoly(lo) + ", highest " + fmtPoly(hi) + (sd !== null && mean ? ", spread ±" + f(sd / mean * 100, 0) + " %" : "") + ".</p>";
+    if (v.length < 3) h += '<p class="note" style="margin:0 0 6px">Only ' + v.length + " brew" + (v.length > 1 ? "" : "") + ": a rough guide. The polynomial also depends on the yeast, the wort and the temperature.</p>";
+    if (v.length >= 5) { const last = v.slice(-3), prev = v.slice(0, -3), la = last.reduce((a, c) => a + c, 0) / 3, pa = prev.reduce((a, c) => a + c, 0) / prev.length; h += '<p class="note" style="margin:0 0 6px">The last 3 brews average ' + fmtPoly(la) + ", " + f(Math.abs(la / pa - 1) * 100, 0) + " % " + (la >= pa ? "above" : "below") + " the earlier ones.</p>"; }
+    if (R.sumTot > 0 && R.og !== null && !b.end) { const g = k => f(R.og - k * R.sumTot / 1000, 3); h += '<p style="margin:0 0 6px">With this brew\'s bubbles so far (' + f(R.sumTot, 0) + " per liter), the gravity from bubbles would be <b>" + g(med) + "</b> with the median, " + g(hi) + " with the highest and " + g(lo) + " with the lowest polynomial.</p>"; }
+    h += '<div class="row" style="margin:0 0 8px"><button id="eqUse" class="sm">Use the median ' + fmtPoly(med) + "</button></div>";
+  } else h += '<p class="note" style="margin:0 0 6px">The only brew here is this one. Another brew on this equipment will get a suggestion.</p>';
+  h += eqChart(all, b.id, lo, hi, med);
+  h += '<table style="margin-top:6px;font-size:12.5px"><tr><td style="color:var(--mute)">#</td><td style="color:var(--mute)">Brew</td><td style="color:var(--mute)">OG → FG</td><td style="color:var(--mute);text-align:right">Polynomial</td><td style="color:var(--mute);text-align:right">Use</td></tr>' +
+    all.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + escH(r.name) + (r.id === b.id ? " (this brew)" : "") + '<br><span class="note">' + fmtDT(r.end) + "</span></td><td>" + f(r.og, 3) + " → " + f(r.fg, 3) + '</td><td style="text-align:right">' + r.poly + '</td><td style="text-align:right"><input type="checkbox" class="eqUseBox" data-id="' + escH(r.id) + '" style="width:auto"' + (r.out ? "" : " checked") + "></td></tr>").join("") + "</table>" +
+    '<p class="note" style="margin:6px 0 0">Untick a brew that went differently (other yeast, a leaking airlock) to leave it out of the median.</p>';
+  out.innerHTML = h;
+  const u = $("eqUse"); if (u) u.onclick = () => { $("pSlope").value = String(fmtPoly(med)); $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
+  out.querySelectorAll(".eqUseBox").forEach(x => x.onchange = () => { const r = S.polys.find(p => p.id === x.dataset.id); if (r) { r.out = !x.checked; savePolysSoon(); renderEquip(compute()); } });
+}
+function wireEquip() {
+  const eqs = () => S.cfg.equip || (S.cfg.equip = []), cur = () => eqs().find(e => e.id === S.brew.equip);
+  const fillEdit = () => { const e = cur(); if (!e) return; $("eqName").value = e.name || ""; $("eqFerm").value = e.ferm || ""; $("eqLid").value = e.lid || ""; $("eqCount").value = e.count || ""; $("eqVolL").value = e.volL || ""; $("eqMat").value = e.mat || ""; $("eqHydro").value = e.hydro || ""; };
+  $("eqSel").onchange = e => {
+    if (e.target.value === "__new") { const id = "eq" + Date.now().toString(36); eqs().push({ id, name: "New equipment" }); S.brew.equip = id; saveCfg(); fillEdit(); $("eqEdit").hidden = false; setTimeout(() => { $("eqName").focus(); $("eqName").select(); }, 0); }
+    else { S.brew.equip = e.target.value; $("eqEdit").hidden = true; }
+    saveSoon(); render();
+  };
+  $("eqEditBtn").onclick = () => { fillEdit(); $("eqEdit").hidden = false; renderEquip(compute()); };
+  $("eqDone").onclick = () => { $("eqEdit").hidden = true; render(); };
+  for (const [id, k] of [["eqName", "name"], ["eqFerm", "ferm"], ["eqVolL", "volL"], ["eqMat", "mat"], ["eqLid", "lid"], ["eqCount", "count"], ["eqHydro", "hydro"]]) $(id).oninput = e => { const x = cur(); if (!x) return; x[k] = e.target.value; saveCfg(); renderHint(S.brew, x); if (k === "name") { const o = $("eqSel").selectedOptions[0]; if (o) o.textContent = x.name || "Equipment"; } };
+  $("eqDel").onclick = () => { const x = cur(); if (!x) return; S.cfg.equip = eqs().filter(e => e.id !== x.id); for (const r of S.polys) if (r.equip === x.id) r.equip = ""; for (const b of Object.values(S.live)) if (b.equip === x.id) { b.equip = ""; saveSoon(b); } S.brew.equip = ""; saveCfg(); savePolysSoon(); saveSoon(); $("eqEdit").hidden = true; render(); };
+}
+
+function render() {
+  if (!S.brew) return;
+  { const t = srcDiagText(), el = $("srcDiag"); el.hidden = !t; el.textContent = t; }
+  const R = compute(), b = S.brew, perL = R.vol ? R.vol : null, l = R.last;
+  recordPoly(R); renderEquip(R);
+  { const av = { hasG: R.hasG, hasT: R.hasT, hasP: R.hasP || S.brew.presOn === true, hasB: R.hasB || S.brew.bubOn === true }; S.avail = av; buildToggles(R); }
+  const bpmL = l && perL ? l.bpm / perL : null;
+  $("now").innerHTML =
+    tile("b", "Bubbles / min", l ? f(l.bpm, 1) : "-", "", avg60(R.rows, r => r.bpm, 1)) +
+    tile("b", "Sum bubbles/liter", R.lsum && R.lsum.length ? f(R.lsum[R.lsum.length - 1].v, 1) : "-") +
+    tile("sg", "Gravity" + srcTag((S.plug || {}).gsrc), R.curSg ? f(R.curSg, 3) : "-", "", avg60(R.rows, r => r.sg, 3)) +
+    (b.poly?.on ? tile("sg", "Gravity from bubbles", f(R.polyNow, 3)) : "") +
+    tile("t", "Temperature" + srcTag((S.plug || {}).tsrc), l && l.temp !== null ? f(l.temp, 1) : "-", "°C", avg60(R.rows, r => r.temp, 1)) +
+    tile("p", "Pressure", l && l.psi !== null && R.hasP ? f(l.psi, 1) : "-", "PSI", R.hasP ? avg60(R.rows, r => r.psi, 1) : "") +
+    tile("", "Running", fmtDur(R.w.t1 - R.w.t0)) +
+    tile("", "Alcohol", R.abv !== undefined ? f(R.abv, 1) : "-", "% ABV");
+  renderStats(R);
+  renderChart(R);
+  renderStatus();
+  const ph = $("pHint"); ph.textContent = !b.poly?.on ? "Off. The graph then shows only the gravity the logger sends." : R.polyMsg || "";
+  $("where").textContent = hasFs ? (window.__WEB ? "Saved in this browser on this device (clearing the browser's site data removes it). Save CSV makes a copy you keep." : "Saved in " + DIR.replace("~", "your home folder") + " as " + b.id + ".json") : "Not saved: this view cannot write to your disk. Install the app to keep your data.";
+}
+function renderStats(R) {
+  const rows = [], add = (k, v, n) => rows.push("<tr><td>" + k + (n ? "<small>" + n + "</small>" : "") + "</td><td>" + v + "</td></tr>");
+  add("Brew running", fmtDur(R.w.t1 - R.w.t0), fmtDT(R.w.t0) + " to " + (R.w.run ? "now" : fmtDT(R.w.t1)));
+  add("Start OG", R.og ? f(R.og, 3) + " (" + f(R.op, 1) + " °P)" : "-", R.og ? "" : "Enter the OG under Brew");
+  add(R.fgAuto ? "FG so far" : "FG", R.fg ? f(R.fg, 3) + " (" + f(R.fp, 1) + " °P)" : "-", R.fgAuto ? "latest gravity from the logger" : "");
+  add("Alcohol, simple formula", R.abv !== undefined ? f(R.abv, 2) + " % ABV" : "-", "(OG − FG) × 131.25");
+  add("Alcohol, advanced formula", R.abvAlt !== undefined ? f(R.abvAlt, 2) + " % ABV" : "-", "better above about 7.5 %");
+  add("Apparent attenuation", R.att !== undefined ? f(R.att, 1) + " %" : "-");
+  add("Calories, estimate", R.kcal !== undefined ? f(R.kcal, 0) + " kcal" : "-", "per 0.33 L");
+  if (R.sgPerDay !== undefined && R.sgPerDay !== null) add("Gravity change, last 24 h", (R.sgPerDay >= 0 ? "+" : "") + f(R.sgPerDay * 1000, 1) + " points/day", Math.abs(R.sgPerDay) < 0.0005 ? "looks stable" : "still moving");
+  if (S.brew.poly?.on) add("Gravity from bubbles", f(R.polyNow, 3), R.polyNow === null ? "newest reading is out of range" : R.curSg ? "logger gravity " + f(R.curSg, 3) + ", difference " + (R.polyNow - R.curSg >= 0 ? "+" : "") + f((R.polyNow - R.curSg) * 1000, 1) + " points" : "no logger gravity to compare with");
+  add("Bubbles counted", R.bubTotal !== null ? Math.round(R.bubTotal).toLocaleString() : "-", R.vol && R.bubTotal !== null ? f(R.bubTotal / R.vol, 0) + " per litre" : "Enter the amount in litres");
+  add("Peak bubbles / min", R.bpmPeak !== null ? f(R.bpmPeak, 1) : "-", R.bpmPeakT ? (R.vol ? f(R.bpmPeak / R.vol, 2) + " per litre, " : "") + "at " + fmtDT(R.bpmPeakT) + " (+" + fmtDur(R.bpmPeakT - R.w.t0) + ")" : "");
+  add("Average, last 24 h", R.bpm24 !== null ? f(R.bpm24, 1) + " / min" : "-", R.vol && R.bpm24 !== null ? f(R.bpm24 / R.vol, 2) + " per litre" : "");
+  if (R.hasT) add("Temperature", f(R.tAvg, 1) + " °C average", "lowest " + f(R.tMin, 1) + ", highest " + f(R.tMax, 1) + " °C");
+  if (R.hasP) add("Highest pressure", f(R.pMax, 1) + " PSI", f(R.pMax * 0.0689476, 2) + " bar");
+  add("Readings", String(R.rows.length), R.rows.some(s => s.est) ? "some times are estimated from the logger's log" : "");
+  $("stats").innerHTML = rows.join("");
+}
+
+/* ---------- chart ---------- */
+const SER = [
+  { k: "sg", name: "Gravity", unit: "SG", get: s => s.sg, dec: 3, tip: "Measured by your eHydrometer. Solid line." },
+  { k: "temp", name: "Temperature", unit: "°C", get: s => s.temp, dec: 1, tip: "From the temperature probe or the eHydrometer." },
+  { k: "psi", name: "Pressure", unit: "PSI", get: s => s.psi, dec: 1, tip: "Pressure in the fermenter." },
+  { k: "bub", name: "Bubbles", unit: "BPM", get: s => s.bpm, dec: 1, tip: "Bubbles per minute counted by the logger." },
+  { k: "bubl", name: "Sum bubbles/liter", unit: "bubbles/L", get: () => null, dec: 1, tip: "All bubbles counted since the brew started (bubbles per minute times the minutes between readings), divided by the batch volume. Rises as the fermentation goes on, in an S-curve. Needs the volume." },
+  { k: "pg", name: "Gravity from bubbles", unit: "SG", get: () => null, dec: 3, tip: "Gravity estimated from the bubble count (dashed line), using your start gravity and the fitted slope." }
+];
+const AVAIL = { sg: "hasG", temp: "hasT", psi: "hasP", bub: "hasB", bubl: "hasB" };       // a line is offered only when this brew has readings for it
+function srcOf(k) { const P = S.plug || {}; return k === "sg" ? P.gsrc : k === "temp" ? P.tsrc : ""; }
+function lastVal(k, R) {
+  if (k === "pg") { const p = R.poly || []; return p.length ? p[p.length - 1].v : null; }
+  const r = R.last; if (!r) return null;
+  if (k === "bubl") return R.lsum && R.lsum.length ? R.lsum[R.lsum.length - 1].v : null;
+  const v = SER.find(x => x.k === k).get(r); return v === undefined ? null : v;
+}
+function buildToggles(R0) {
+  const av = S.avail || {}, R = R0 || (S.brew ? compute() : null);
+  $("tog").innerHTML = SER.filter(s => (s.k !== "pg" || S.brew?.poly?.on) && (s.k !== "bubl" || (R && R.vol)) && (!AVAIL[s.k] || av[AVAIL[s.k]] !== false)).map(s => {
+    const v = R ? lastVal(s.k, R) : null, src = srcOf(s.k);
+    const sw = '<span class="sw' + (s.k === "pg" ? " dash" : s.k === "bubl" ? " dot" : "") + '" style="--c:' + COL[s.k] + '"></span>';
+    return '<label title="' + s.tip.replace(/"/g, "&quot;") + '"><input type="checkbox" data-k="' + s.k + '" ' + (S.show[s.k] ? "checked" : "") + '>' + sw +
+      '<span class="lg"><b>' + s.name + (src ? ' <small>(' + String(src).replace(/[<&>]/g, "") + ")</small>" : "") + '</b><small>' + s.unit + (v !== null && isFinite(v) ? " · now " + f(v, s.dec) : "") + "</small></span></label>";
+  }).join("");
+  $("tog").querySelectorAll("input[data-k]").forEach(i => i.onchange = () => { S.show[i.dataset.k] = i.checked; S.cfg.show = Object.assign({}, S.show); saveCfg(); render(); });
+}
+function nice(min, max) {
+  if (!(max > min)) { max = min + 1; }
+  const span = max - min, p = 10 ** Math.floor(Math.log10(span / 4)), m = span / 4 / p, st = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  return { lo: Math.floor(min / st) * st, hi: Math.ceil(max / st) * st, st };
+}
+let CH = null;
+const AXU = { sg: "SG", temp: "°C", psi: "PSI", bub: "BPM", bubl: "Σ bubbles/L" };
+function renderChart(R) {
+  const svg = $("chart"), W = Math.max(320, svg.clientWidth || 700), H = 340;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = "";
+  const rows = R.rows;
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; svg.appendChild(e); return e; };
+  if (!rows.length) { el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--mute)" }, "No readings yet. Press Connect under Logger."); CH = null; return; }
+  const ser = SER.map(s => {
+    const pts = s.k === "pg" ? (R.poly || []) : s.k === "bubl" ? (R.lsum || []) : rows.map(r => ({ t: r.t, v: s.get(r) })).filter(p => p.v !== null && isFinite(p.v));
+    let on = S.show[s.k] && pts.length > 0;
+    if (s.k === "psi" && !R.hasP && S.brew.presOn !== true) on = false;
+    return Object.assign({}, s, { pts, on, label: s.name + " (" + s.unit + ")" });
+  });
+  const vis = ser.filter(s => s.on); vis.forEach(s => s.ak = s.k === "pg" ? "sg" : s.k);
+  const axes = [...new Set(vis.map(s => s.ak))], nR = Math.max(0, axes.length - 1);
+  const L = 54, Rr = 12 + nR * 50, T = 24, B = 26, pw = W - L - Rr, ph = H - T - B;
+  const t0 = R.w.t0, t1 = Math.max(R.w.t1, rows[rows.length - 1].t);
+  const x = t => L + (t - t0) / Math.max(1, t1 - t0) * pw;
+  // x ticks
+  const spanH = (t1 - t0) / 3600000, steps = [1, 2, 6, 12, 24, 48, 96, 168], stepH = steps.find(s => spanH / s <= 8) || 336;
+  for (let h = 0; h <= spanH + 0.001; h += stepH) {
+    const xx = x(t0 + h * 3600000);
+    el("line", { x1: xx, x2: xx, y1: T, y2: T + ph, stroke: "var(--line)" });
+    el("text", { x: xx, y: H - 8, "text-anchor": "middle", fill: "var(--mute)", "font-size": 11 }, stepH >= 24 ? "Day " + h / 24 : h + " h");
+  }
+  const sc = {};
+  axes.forEach((ak, i) => {
+    const vals = vis.filter(s => s.ak === ak).flatMap(s => s.pts.map(p => p.v));
+    let mn = Math.min(...vals), mx = Math.max(...vals);
+    if (ak === "sg") { mn = Math.min(mn, R.og || mn, 1.0); mx = Math.max(mx, R.og || mx); mn = Math.min(mn, 1.005); }
+    if (ak === "psi" || ak === "bub" || ak === "bubl") mn = Math.min(0, mn);
+    if (ak === "temp") { mn = Math.min(mn, 5); mx = Math.max(mx, 25); }   // at least 5-25 °C, and wider when the temperature goes outside
+    if (ak === "bub") mx = Math.max(mx, 50);          // at least 0-50 BPM, and larger when the bubbles go higher
+    if (ak === "bubl") mx = Math.max(mx, 2000);       // at least 0-2000 bubbles/liter, and larger when the sum goes higher
+    const n = nice(mn, mx), y = v => T + ph - (v - n.lo) / (n.hi - n.lo) * ph;
+    sc[ak] = { n, y };
+    const ax = i === 0 ? L : W - Rr + 4 + (i - 1) * 50, anchor = i === 0 ? "end" : "start", off = i === 0 ? -6 : 6;
+    el("line", { x1: i === 0 ? L : W - Rr + (i - 1) * 50, x2: i === 0 ? L : W - Rr + (i - 1) * 50, y1: T, y2: T + ph, stroke: COL[ak], "stroke-opacity": .55 });
+    el("text", { x: i === 0 ? L : W - Rr + (i - 1) * 50, y: T - 9, "text-anchor": i === 0 ? "end" : "start", fill: COL[ak], "font-size": 10.5, "font-weight": 600 }, AXU[ak]);
+    for (let v = n.lo; v <= n.hi + n.st / 2; v += n.st) {
+      const yy = y(v);
+      if (i === 0) el("line", { x1: L, x2: L + pw, y1: yy, y2: yy, stroke: "var(--line)" });
+      const dec = ak === "sg" ? 3 : n.st < 1 ? (n.st < 0.1 ? 2 : 1) : 0;
+      el("text", { x: (i === 0 ? L : W - Rr + (i - 1) * 50) + off, y: yy + 4, "text-anchor": anchor, fill: COL[ak], "font-size": 11 }, v.toFixed(dec));
+    }
+  });
+  vis.forEach(s => {
+    const y = sc[s.ak].y;
+    const d = s.pts.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.v).toFixed(1)).join("");
+    el("path", Object.assign({ d, fill: "none", stroke: COL[s.k], "stroke-width": 1.8, "stroke-linejoin": "round" }, s.k === "pg" ? { "stroke-dasharray": "7 4" } : s.k === "bubl" ? { "stroke-dasharray": "2 3" } : {}));
+  });
+  if (R.og && sc.sg) { const yy = sc.sg.y(R.og); el("line", { x1: L, x2: L + pw, y1: yy, y2: yy, stroke: COL.sg, "stroke-dasharray": "3 4", "stroke-opacity": .6 }); el("text", { x: L + 4, y: yy - 4, fill: COL.sg, "font-size": 11 }, "OG"); }
+  const cur = el("line", { x1: 0, x2: 0, y1: T, y2: T + ph, stroke: "var(--fg)", "stroke-opacity": .5, visibility: "hidden" });
+  const ov = el("rect", { x: L, y: T, width: pw, height: ph, fill: "transparent" });
+  CH = { ser: vis, x, t0, t1, L, pw, W, cur, ov, R };
+  ov.onpointermove = ev => {
+    const bb = svg.getBoundingClientRect(), px = (ev.clientX - bb.left) * W / bb.width, t = t0 + (px - L) / pw * (t1 - t0);
+    let best = rows[0]; for (const r of rows) if (Math.abs(r.t - t) < Math.abs(best.t - t)) best = r;
+    const xx = x(best.t); cur.setAttribute("x1", xx); cur.setAttribute("x2", xx); cur.setAttribute("visibility", "visible");
+    const tip = $("tip");
+    tip.innerHTML = "<b>" + fmtDT(best.t) + "</b><br>" + vis.map(s => { const p = s.pts.find(p => p.t === best.t); return '<span class="sw" style="background:' + COL[s.k] + '"></span> ' + s.label + ": " + (p ? f(p.v, s.dec) : "-"); }).join("<br>");
+    tip.hidden = false;
+    const pr = $("chart").parentElement.getBoundingClientRect();
+    let lx = ev.clientX - pr.left + 14; if (lx > pr.width - 190) lx = ev.clientX - pr.left - 190;
+    tip.style.left = lx + "px"; tip.style.top = Math.max(8, ev.clientY - pr.top - 30) + "px";
+  };
+  ov.onpointerleave = () => { cur.setAttribute("visibility", "hidden"); $("tip").hidden = true; };
+}
+
+/* ---------- forms ---------- */
+function dimEmpty() { document.querySelectorAll("input[type=datetime-local]").forEach(i => i.classList.toggle("noval", !i.value)); }
+document.addEventListener("input", dimEmpty); document.addEventListener("change", dimEmpty);
+function fillForm() {
+  const b = S.brew;
+  $("bName").value = b.name || ""; $("bVol").value = b.vol ?? ""; $("bOg").value = b.og ?? ""; $("bFg").value = b.fg ?? "";
+  $("bStart").value = toLocalInput(b.start); $("bEnd").value = toLocalInput(b.end); $("bBf").value = b.bf ?? ""; $("bOv").value = b.ov ?? ""; renderBfNote(); dimEmpty();
+  const pl = b.poly || {}; $("pOn").checked = !!pl.on; $("pSlope").value = pl.slope || "";
+  buildToggles();
+  $("cHost").value = b.host || ""; $("cUser").value = b.user || "admin"; fillKnown(); $("cEvery").value = S.cfg.every; $("cKeep").checked = !!S.cfg.keep; $("cPass").value = S.pw;
+  $("archiveBrew").textContent = b.archived ? "Reopen this brew" : "Archive this brew";
+  $("archiveBrew").title = b.archived ? "Make it a running brew again and read from the logger again" : "The brew is finished: keep its data, but stop reading from the logger";
+  $("brewArch").hidden = !b.archived;
+  $("eqEdit").hidden = true;
+}
+function wireForm() {
+  const sv = () => { saveSoon(); render(); };
+  $("bName").oninput = e => { S.brew.name = e.target.value; saveSoon(); };
+  $("bName").onchange = refreshBrewSel;
+  $("bVol").oninput = e => { S.brew.vol = e.target.value.trim() || null; sv(); renderHint(S.brew, (S.cfg.equip || []).find(q => q.id === S.brew.equip)); };
+  $("bOg").oninput = e => { S.brew.og = e.target.value.trim() || null; sv(); };
+  $("bFg").oninput = e => { S.brew.fg = e.target.value.trim() || null; sv(); };
+  $("bBf").oninput = e => { S.brew.bf = e.target.value.trim() || null; saveSoon(); renderBfNote(); clearTimeout(bfT); bfT = setTimeout(() => bfPush(S.brew, true), 1500); };
+  $("bOv").oninput = e => { S.brew.ov = e.target.value.trim() || null; saveSoon(); renderBfNote(); clearTimeout(bfT); bfT = setTimeout(() => bfPush(S.brew, true), 1500); };
+  $("bStart").onchange = e => { const t = fromLocalInput(e.target.value); if (t === null) { e.target.value = toLocalInput(S.brew.start); showMsg("Type the start as dd.mm.yyyy hh:mm, for example 26.12.2026 18:10."); return; } S.brew.start = t; S.brew.startAuto = false; e.target.value = toLocalInput(t); sv(); };
+  $("bEnd").onchange = e => { const raw = e.target.value.trim(), t = fromLocalInput(raw); if (raw && t === null) { e.target.value = toLocalInput(S.brew.end); showMsg("Type the end as dd.mm.yyyy hh:mm, or leave it empty."); return; } S.brew.end = t; e.target.value = toLocalInput(t); sv(); bfPushHost(S.brew); };
+  $("startNow").onclick = () => { S.brew.start = Date.now(); S.brew.startAuto = false; $("bStart").value = toLocalInput(S.brew.start); sv(); };
+  $("endNow").onclick = () => { S.brew.end = Date.now(); $("bEnd").value = toLocalInput(S.brew.end); sv(); bfPushHost(S.brew); };
+  $("clearEnd").onclick = () => { S.brew.end = null; $("bEnd").value = ""; sv(); };
+  const pset = () => { S.brew.poly = { on: $("pOn").checked, slope: $("pSlope").value, v: 3 }; };
+  $("pOn").onchange = () => { pset(); buildToggles(); sv(); };
+  $("pSlope").oninput = () => { pset(); sv(); };
+  wireEquip();
+  const newLogger = () => { const c = rtOf(S.brew); c.rootRead = false; c.histOk = undefined; c.set = null; c.plug = {}; renderSettings(); };
+  $("cHost").onchange = e => { S.brew.host = e.target.value.trim(); S.cfg.host = S.brew.host; saveCfg(); saveSoon(); newLogger(); };
+  $("cKnown").onchange = async e => {
+    const v = KNOWN.get(e.target.value); if (!v || S.brew.archived) { fillKnown(); return; }
+    S.brew.host = v.host; S.brew.user = v.user; S.cfg.host = v.host; S.cfg.user = v.user; $("cHost").value = v.host; $("cUser").value = v.user;
+    const pw = await kcGet({ host: v.host, user: v.user }); S.pw = pw || ""; $("cPass").value = S.pw;
+    saveCfg(); saveSoon(); newLogger();
+    showMsg(pw ? "Address, user and the password saved in the Keychain are filled in. Press Connect." : "Address and user are filled in. Type the web login password once, then press Connect.");
+  };
+  $("cUser").onchange = e => { S.brew.user = e.target.value.trim() || "admin"; S.cfg.user = S.brew.user; saveCfg(); saveSoon(); newLogger(); };
+  $("cEvery").onchange = e => { S.cfg.every = clamp(parseInt(e.target.value, 10) || 30, 10, 3600); e.target.value = S.cfg.every; saveCfg(); };
+  $("cPass").oninput = e => { S.pw = e.target.value; };
+  $("cKeep").onchange = async e => { S.cfg.keep = e.target.checked; saveCfg(); if (!S.cfg.keep) await kcDel(); };
+  $("connect").onclick = async () => {
+    const b = S.brew;
+    if (b.archived) return showMsg("This brew is archived. Press Reopen this brew first if you want to read from a logger again.");
+    b.host = $("cHost").value.trim(); b.user = $("cUser").value.trim() || "admin"; S.pw = $("cPass").value; S.cfg.host = b.host; S.cfg.user = b.user;
+    if (!b.host) return showMsg("Type the logger's address first.");
+    remember(b.host, b.user); fillKnown();
+    if (S.cfg.keep && S.pw) await kcSet(S.pw);
+    b.on = true; S.live[b.id] = b; await saveBrew(); await saveCfg(); hideMsg(); startPolling();
+  };
+  $("disconnect").onclick = () => { S.brew.on = false; saveSoon(); stopPolling(); };
+  $("pollNow").onclick = () => { if (S.brew.archived) return showMsg("This brew is archived."); if (!S.on) startPolling(); else poll(); };
+  $("archiveBrew").onclick = async () => {
+    const b = S.brew;
+    if (b.archived) { b.archived = false; b.end = null; S.live[b.id] = b; }
+    else { stopPolling(b); b.on = false; b.archived = true; if (!b.end) b.end = Date.now(); delete S.live[b.id]; }
+    await saveBrew(); fillForm(); await refreshBrewSel(); render(); renderStatus(); renderStrip(); bfPushHost(b);
+  };
+  $("newBrew").onclick = async () => { await saveBrew(); const b = adopt(newBrewObj("New brew")); b.on = !!window.__WEB; S.brew = b; S.live[b.id] = b; S.cfg.active = b.id; if (b.on) { rtOf(b).pw = "web"; startPolling(b); } if (!hasFs) S.brews.push(b); await saveBrew(); await saveCfg(); fillForm(); await refreshBrewSel(); render(); renderAux(); renderSettings(); fillPlugForm(); renderStrip(); };
+  $("brewSel").onchange = async e => { await saveBrew(); await openBrew(e.target.value); };
+  $("example").onclick = async () => {              // example data always goes into a brew of its own, never over a real one
+    await saveBrew(); S.brew = adopt(newBrewObj("Example (not real data)")); S.brew.on = false; fillExample(); S.cfg.active = S.brew.id;
+    if (!hasFs) S.brews.push(S.brew);
+    await saveBrew(); await saveCfg(); fillForm(); await refreshBrewSel(); render();
+  };
+  $("csv").onclick = saveCsv;
+  $("folder").onclick = async () => { try { await desktop.shell.showItemInFolder(DIR + "/" + S.brew.id + ".json"); } catch (e) { showMsg("Cannot open the folder: " + e.message); } };
+  $("delBrew").onclick = async () => {
+    if ($("delBrew").dataset.sure !== "1") { $("delBrew").dataset.sure = "1"; $("delBrew").textContent = "Press again to move to the Trash"; setTimeout(() => { $("delBrew").dataset.sure = ""; $("delBrew").textContent = "Delete this brew"; }, 4000); return; }
+    $("delBrew").dataset.sure = ""; $("delBrew").textContent = "Delete this brew";
+    try { if (hasFs) await desktop.shell.trashItem(DIR + "/" + S.brew.id + ".json"); } catch (e) { showMsg("Could not move it to the Trash: " + e.message); return; }
+    if (window.__WEB) wsGone(S.brew.id);
+    S.brews = S.brews.filter(b => b.id !== S.brew.id); delete S.live[S.brew.id]; delete RT[S.brew.id];
+    if (S.polys.some(r => r.id === S.brew.id)) { S.polys = S.polys.filter(r => r.id !== S.brew.id); savePolysSoon(); }
+    const rest = await listBrews();
+    if (rest.length) await openBrew((rest.find(x => !x.archived) || rest[0]).id); else { S.brew = adopt(newBrewObj("My first brew")); S.brew.placeholder = true; S.cfg.active = S.brew.id; await saveBrew(); fillForm(); await refreshBrewSel(); render(); }
+  };
+}
+async function refreshBrewSel() {
+  const l = await listBrews(); const sel = $("brewSel");
+  if (S.brew.placeholder && l.length && !refreshBrewSel.busy) {       // an empty stand-in brew is never kept next to real ones
+    refreshBrewSel.busy = true; try { await openBrew((l.find(x => !x.archived) || l[0]).id); } finally { refreshBrewSel.busy = false; } return;
+  }
+  const names = l.map(x => x.id === S.brew.id ? { id: x.id, name: S.brew.name, archived: !!S.brew.archived } : x);
+  if (!names.find(x => x.id === S.brew.id)) names.unshift({ id: S.brew.id, name: S.brew.name, archived: !!S.brew.archived });
+  const opt = x => '<option value="' + x.id.replace(/"/g, "") + '"' + (x.id === S.brew.id ? " selected" : "") + ">" + (x.name || x.id).replace(/[<&]/g, c => c === "<" ? "&lt;" : "&amp;") + "</option>";
+  const run = names.filter(x => !x.archived), arc = names.filter(x => x.archived);
+  sel.innerHTML = (arc.length ? '<optgroup label="Running">' + run.map(opt).join("") + "</optgroup>" + '<optgroup label="Archived">' + arc.map(opt).join("") + "</optgroup>" : run.map(opt).join(""));
+}
+async function openBrew(id) {
+  const b = S.live[id] || (hasFs ? await loadJson(DIR + "/" + id + ".json") : S.brews.find(x => x.id === id));
+  if (!b) return;
+  adopt(b); if (!b.archived) S.live[b.id] = b;
+  const c = rtOf(b); if (!c.pw && S.cfg.keep && hasExec && b.host) c.pw = await kcGet(b);
+  S.brew = b; S.cfg.active = id; await saveCfg(); fillForm(); await refreshBrewSel(); render(); renderStatus(); renderAux(); renderSettings(); renderHistInfo(); fillPlugForm(); renderStrip();
+  if (S.tab === "set" && !S.set) loadSettings();
+  if (b.on && b.host && c.pw && !c.on && !b.archived && hasExec) startPolling(b);   // a brew that was running when it was last open runs again
+}
+async function saveCsv() {
+  const b = S.brew, R = compute(), vol = R.vol;
+  const lines = ["time,hours_since_start,bubbles_per_min," + (vol ? "bubbles_per_min_per_litre," : "") + "temperature_c,pressure_psi,gravity"];
+  for (const s of R.rows) lines.push([new Date(s.t).toISOString(), ((s.t - R.w.t0) / 3600000).toFixed(2), s.bpm.toFixed(2), vol ? (s.bpm / vol).toFixed(3) : null, s.temp === null ? "" : s.temp.toFixed(2), s.psi === null ? "" : s.psi.toFixed(2), s.sg === null ? "" : s.sg.toFixed(3)].filter(v => v !== null).join(","));
+  const text = lines.join("\n") + "\n";
+  if (window.__WEB) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = b.id + ".csv"; document.body.appendChild(a); a.click(); a.remove(); return; }
+  if (hasFs) {
+    try { await desktop.fs.mkdir(DIR, { recursive: true }); const p = DIR + "/" + b.id + ".csv"; await desktop.fs.writeFile(p, text); await desktop.shell.showItemInFolder(p); hideMsg(); }
+    catch (e) { showMsg("Could not save the CSV: " + e.message); }
+  } else {
+    try { await navigator.clipboard.writeText(text); showMsg("This view cannot save files, so the CSV was copied to the clipboard."); } catch (e) { showMsg("This view cannot save files. Install the app to export the CSV."); }
+  }
+}
+
+/* ---------- example data (clearly marked, for trying the app without a logger) ---------- */
+function fillExample() {
+  const b = S.brew, now = Date.now(), days = 11, step = 15 * 60000, n = days * 96, t0 = now - days * 86400000;
+  b.vol = "20"; b.og = "1.052"; b.fg = null; b.start = t0; b.end = null; b.example = true;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  b.samples = [];
+  for (let i = 0; i < n; i++) {
+    const d = i / 96, t = t0 + i * step;
+    const act = d < 0.6 ? 0 : 38 * Math.exp(-((d - 1.8) ** 2) / 1.1) + 6 * Math.exp(-(d - 2) / 3) * (d > 2);
+    const sg = d < 0.6 ? 1.052 : 1.010 + 0.042 * Math.exp(-(d - 0.6) / 1.6);
+    const temp = d < 7 ? 18 : d < 8 ? 18 + 3 * (d - 7) : 21;
+    const psi = d < 7 ? 0.4 : Math.min(15, 0.4 + (d - 7) * 14.6 / 1.6);
+    b.samples.push({ t, bpm: Math.max(0, act * (1 + rnd() * 0.25)), temp: temp + rnd() * 0.15, psi: psi + rnd() * 0.1, sg: sg + rnd() * 0.0004 });
+  }
+}
+
+/* ---------- plug tab ---------- */
+const ACT = { heat: "Heating", cool: "Cooling", idle: "Waiting, inside the hysteresis", off: "Off, set temperature is 0" };
+const ACOL = { heat: "#d9532b", cool: "#3b86d6", idle: "var(--line)", off: "var(--line)" };
+const codeTxt = c => (c[0] === "h" ? "Heating" : "Cooling") + (c[1] ? " off" : " on") + ": " + (c[2] === 200 ? "HTTP 200 ok" : c[2] < 0 ? "no answer (" + c[2] + ")" : "HTTP " + c[2]);
+const PLUGRE = /heating|cooling|shelly|tasmota|sonoff|hysteresis|temp[_ ]diff|settemp|relay (?:awa|wait)|set temp|smartplug/i;
+function renderAux() { renderHistInfo(); if (S.tab === "plug") renderPlug(); else if (S.tab === "serial") renderSerial(); }
+function newestCode(pr) { for (let i = pr.length - 1; i >= 0; i--) { const c = pr[i].pg.codes; if (c && c.length) return c[c.length - 1]; } return null; }
+function renderPlug() {
+  if (!S.brew) return;
+  const R = compute(), pr = R.rows.filter(r => r.pg), last = pr[pr.length - 1], g = last ? last.pg : {}, P = S.plug || {}, pc = S.brew.plugcfg || { heat: {}, cool: {} };
+  const lc = newestCode(pr), ip = x => x ? " " + x.replace(/[<&]/g, "") : "";
+  const tl = (cls, k, v, u, small) => '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v"' + (small ? ' style="font-size:14px;white-space:normal"' : "") + ">" + v + (u ? "<small>" + u + "</small>" : "") + "</div></div>";
+  $("plugNow").innerHTML =
+    tl("", "Doing now", g.a ? ACT[g.a] : "-", "", true) +
+    tl("", "Heating plug" + ip(pc.heat.ip), P.heatType || g.hu || pc.heat.type || "-") +
+    tl("", "Cooling plug" + ip(pc.cool.ip), P.coolType || g.cu || pc.cool.type || "-") +
+    tl("t", "Temperature" + srcTag(P.tsrc), R.last && R.last.temp !== null ? f(R.last.temp, 1) : "-", "°C") +
+    tl("", "Set temperature", g.st !== undefined ? f(g.st, 1) : "-", "°C") +
+    tl("", "Brewfather" + (P.bfBatch && +P.bfBatch > 0 ? ", batch " + (+P.bfBatch) : ""), P.bf || "-", "", true) +
+    tl("", "Difference / hysteresis", g.df !== undefined ? f(g.df, 2) + " / " + f(g.hy, 2) : (P.hyst ? "- / " + P.hyst : "-"), "°C") +
+    tl("", "Last plug answer", lc ? codeTxt(lc) : "-", "", true) +
+    tl("", "The logger says", P.status || "-", "", true);
+  drawPlugChart(R, pr);
+  const ev = []; let prev = null;
+  for (const r of pr) { const a = r.pg.a; if (a && a !== prev) { ev.push(r); prev = a; } }
+  $("plugEv").innerHTML = ev.length ? ev.slice(-25).reverse().map(r => "<tr><td>" + fmtDT(r.t) + "<small>" + (r.pg.codes || []).map(codeTxt).join(", ") + '</small></td><td style="font-weight:600">' + ACT[r.pg.a] + "<small>set " + f(r.pg.st, 1) + ", temperature " + f(r.temp, 1) + " °C</small></td></tr>").join("") : '<tr><td class="note" style="text-align:left">No heating or cooling decisions in the log yet. They appear when the logger has TempControl set to shelly or tasmota.</td></tr>';
+  const lines = S.raw.split("\n").filter(l => PLUGRE.test(l)).slice(-250);
+  $("plugLog").textContent = lines.length ? lines.join("\n") : "No plug lines in the log yet.";
+}
+function drawPlugChart(R, pr) {
+  const svg = $("plugChart"), W = Math.max(320, svg.clientWidth || 700), H = 250;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.innerHTML = "";
+  const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; svg.appendChild(e); return e; };
+  const rows = R.rows.filter(r => r.temp !== null);
+  if (!rows.length) { el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--mute)" }, "No temperature readings yet."); return; }
+  const L = 44, Rr = 12, T = 10, ph = 170, sy = 196, sh = 24, pw = W - L - Rr;
+  const t0 = R.w.t0, t1 = Math.max(R.w.t1, rows[rows.length - 1].t);
+  const x = t => L + (t - t0) / Math.max(1, t1 - t0) * pw;
+  const sts = pr.map(r => r.pg.st).filter(v => v !== undefined);
+  let mn = Math.min(...rows.map(r => r.temp), ...sts), mx = Math.max(...rows.map(r => r.temp), ...sts);
+  const n = nice(mn - 0.5, mx + 0.5), y = v => T + ph - (v - n.lo) / (n.hi - n.lo) * ph;
+  const spanH = (t1 - t0) / 3600000, steps = [1, 2, 6, 12, 24, 48, 96, 168], stepH = steps.find(q => spanH / q <= 8) || 336;
+  for (let h = 0; h <= spanH + 0.001; h += stepH) { const xx = x(t0 + h * 3600000); el("line", { x1: xx, x2: xx, y1: T, y2: sy + sh, stroke: "var(--line)" }); el("text", { x: xx, y: H - 4, "text-anchor": "middle", fill: "var(--mute)", "font-size": 11 }, stepH >= 24 ? "Day " + h / 24 : h + " h"); }
+  for (let v = n.lo; v <= n.hi + n.st / 2; v += n.st) { const yy = y(v); el("line", { x1: L, x2: L + pw, y1: yy, y2: yy, stroke: "var(--line)" }); el("text", { x: L - 6, y: yy + 4, "text-anchor": "end", fill: "var(--temp)", "font-size": 11 }, v.toFixed(n.st < 1 ? 1 : 0)); }
+  // heating / cooling strip
+  for (let i = 0; i < pr.length; i++) {
+    const a = pr[i].pg.a; if (!a) continue;
+    const xa = x(pr[i].t), xb = i + 1 < pr.length ? x(pr[i + 1].t) : Math.min(L + pw, xa + 6);
+    el("rect", { x: xa, y: sy, width: Math.max(1.5, xb - xa), height: sh, fill: ACOL[a] });
+  }
+  const set = pr.filter(r => r.pg.st !== undefined);
+  if (set.length) el("path", { d: set.map((r, i) => (i ? "L" : "M") + x(r.t).toFixed(1) + " " + y(r.pg.st).toFixed(1)).join(""), fill: "none", stroke: "var(--warn)", "stroke-width": 1.6, "stroke-dasharray": "6 4" });
+  el("path", { d: rows.map((r, i) => (i ? "L" : "M") + x(r.t).toFixed(1) + " " + y(r.temp).toFixed(1)).join(""), fill: "none", stroke: "var(--temp)", "stroke-width": 1.8, "stroke-linejoin": "round" });
+}
+async function plugCall(ip, path) {
+  const url = "http://" + ip + path;
+  let r;
+  try { r = await sh("/usr/bin/curl -sS --max-time 6 -w '\\n%{http_code} %{time_total}' " + q(url), "", 10000); } catch (e) { return { err: e.message, url }; }
+  if (r.code !== 0) return { err: (r.stderr || "curl failed (" + r.code + ")").trim(), url };
+  const i = r.stdout.lastIndexOf("\n"), tail = r.stdout.slice(i + 1).split(" ");
+  return { url, body: r.stdout.slice(0, i), code: +tail[0], ms: Math.round(parseFloat(tail[1]) * 1000) };
+}
+async function plugState(type, ip) {
+  const tries = type === "shelly" ? [["/relay/0", /"ison"\s*:\s*(true|false)/], ["/rpc/Switch.GetStatus?id=0", /"output"\s*:\s*(true|false)/]] : [["/cm?cmnd=Power", /"POWER"\s*:\s*"?(ON|OFF)/i]];
+  const lines = []; let state = null, ok = false;
+  for (const [p, re] of tries) {
+    const r = await plugCall(ip, p);
+    if (r.err) { lines.push(p + "  ->  " + r.err); continue; }
+    const m = r.body.match(re);
+    lines.push(p + "  ->  HTTP " + r.code + " in " + r.ms + " ms" + (m ? ", plug is " + (/true|ON/i.test(m[1]) ? "ON" : "OFF") : "") + "\n    " + r.body.trim().slice(0, 160));
+    if (r.code === 200 && m) { state = /true|ON/i.test(m[1]) ? "ON" : "OFF"; ok = true; break; }
+  }
+  return { ok, state, lines };
+}
+async function plugAction(k, act) {
+  const out = $(k + "Res"), type = $(k + "Type").value, ip = $(k + "Ip").value.trim();
+  out.hidden = false;
+  if (type === "no" || !ip) { out.textContent = "Pick shelly or tasmota and type the plug's IP address first."; return; }
+  if (!/^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(ip)) { out.textContent = "That address does not look right."; return; }
+  out.textContent = "Working...";
+  const lines = [new Date().toLocaleTimeString() + "  " + type + " at " + ip];
+  if (act !== "test") {
+    const on = act === "on";
+    const paths = type === "shelly" ? ["/relay/0?turn=" + (on ? "on" : "off"), "/rpc/Switch.Set?id=0&on=" + on] : ["/cm?cmnd=Power%20" + (on ? "on" : "off")];
+    let done = false;
+    for (const p of paths) {
+      const r = await plugCall(ip, p);
+      if (r.err) { lines.push("Switch " + (on ? "on" : "off") + ": " + p + "  ->  " + r.err); continue; }
+      lines.push("Switch " + (on ? "on" : "off") + ": " + p + "  ->  HTTP " + r.code + " in " + r.ms + " ms");
+      if (r.code === 200) { done = true; break; }
+    }
+    if (!done) lines.push("The plug did not accept the command.");
+    await new Promise(r => setTimeout(r, 700));
+  }
+  const st = await plugState(type, ip);
+  lines.push(...st.lines);
+  lines.push(st.ok ? "Result: the plug answers, it is " + st.state + "." : "Result: no usable answer. Check the address, that the plug is on the same Wi-Fi, and the type.");
+  out.textContent = lines.join("\n");
+}
+function confirmPress(btn, label, run) {
+  btn.onclick = () => {
+    if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Press again to confirm"; setTimeout(() => { btn.dataset.sure = ""; btn.textContent = label; }, 4000); return; }
+    btn.dataset.sure = ""; btn.textContent = label; run();
+  };
+}
+async function copyText(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); hideMsg(); if (okMsg) { const m = $("msg"); m.classList.remove("bad"); m.textContent = okMsg; m.hidden = false; setTimeout(() => { m.hidden = true; m.classList.add("bad"); }, 2500); } }
+  catch (e) { showMsg("Could not copy: " + e.message); }
+}
+function plugReport() {
+  const R = compute(), pr = R.rows.filter(r => r.pg), pc = S.brew.plugcfg || {}, P = S.plug || {};
+  return ["FermentCAP Brew Log, plug report " + new Date().toString(),
+    "Logger: " + S.brew.host + ", cycle " + S.cycleS + " s",
+    "Logger plug status: " + (P.status || "-"),
+    "Heating: " + JSON.stringify(pc.heat || {}) + " (logger: " + P.heatType + " " + P.heatIp + ")",
+    "Cooling: " + JSON.stringify(pc.cool || {}) + " (logger: " + P.coolType + " " + P.coolIp + ")",
+    "Hysteresis: " + (P.hyst || "-"),
+    "Last decisions: " + JSON.stringify(pr.slice(-6).map(r => Object.assign({ t: new Date(r.t).toISOString(), temp: r.temp }, r.pg))),
+    "", "--- plug lines of the serial log ---", S.raw.split("\n").filter(l => PLUGRE.test(l)).slice(-80).join("\n")].join("\n");
+}
+function fillPlugForm() {
+  const p = S.brew.plugcfg; if (!p) { for (const i of ["hIp", "cIp"]) $(i).value = ""; for (const i of ["hType", "cType"]) $(i).value = "no"; return; }
+  for (const [k, o] of [["h", p.heat], ["c", p.cool]]) { if (document.activeElement !== $(k + "Ip")) $(k + "Ip").value = o.ip || ""; $(k + "Type").value = o.type || "no"; }
+}
+function wirePlug() {
+  for (const n of ["brew", "plug", "serial", "set"]) $("t-" + n).onclick = () => setTab(n);
+  wireSettings();
+  const save = () => { S.brew.plugcfg = { heat: { type: $("hType").value, ip: $("hIp").value.trim() }, cool: { type: $("cType").value, ip: $("cIp").value.trim() } }; saveSoon(); };
+  ["hType", "hIp", "cType", "cIp"].forEach(i => $(i).onchange = save);
+  fillPlugForm();
+  for (const k of ["h", "c"]) {
+    const nm = k === "h" ? "heating" : "cooling";
+    $(k + "Test").onclick = () => plugAction(k, "test");
+    confirmPress($(k + "On"), "Switch on", () => plugAction(k, "on"));
+    confirmPress($(k + "Off"), "Switch off", () => plugAction(k, "off"));
+  }
+  $("plugCopy").onclick = () => copyText($("plugLog").textContent, "The plug log is copied.");
+  $("plugReport").onclick = () => copyText(plugReport(), "The report is copied. Paste it into a message.");
+  $("serFilter").oninput = renderSerial;
+  $("serFollow").onchange = renderSerial;
+  $("serClear").onclick = () => { S.clearTotal = S.rawTotal; renderSerial(); };
+  $("serCopy").onclick = () => copyText($("serOut").textContent, "The log is copied.");
+}
+function renderSerial() {
+  const filt = $("serFilter").value.trim().toLowerCase(), keep = Math.max(0, S.raw.length - (S.rawTotal - S.clearTotal));
+  let lines = S.raw.slice(keep).split("\n"); if (filt) lines = lines.filter(l => l.toLowerCase().includes(filt));
+  lines = lines.slice(-800);
+  const out = $("serOut"); out.textContent = lines.length ? lines.join("\n") : (S.conn === "ok" ? "Nothing yet." : "Not connected. Press Connect on the Brew tab.");
+  if ($("serFollow").checked) out.scrollTop = out.scrollHeight;
+  $("serInfo").textContent = lines.length + " lines";
+}
+
+/* ---------- settings tab ---------- */
+const SENSEL = { c: ["c", "Celsius (°C)"], f: ["f", "Fahrenheit (°F)"] };
+const SETTINGS = [
+  { g: "General", t: "How the logger counts time and shows its readings.", f: [
+    { n: "blop_time_in_min", l: "Time to run, minutes", k: "num", min: 1, max: 120, h: "How long each bubble count runs before the logger sends a reading. A shorter time gives more points on the graph, a longer one gives steadier numbers." },
+    { n: "temp_cf", l: "Temperature unit", k: "sel", o: [["c", "Celsius (°C)"], ["f", "Fahrenheit (°F)"]], h: "Used on the logger's own page and display. This app always shows °C." },
+    { n: "bubble_color", l: "Bubble colour", k: "sel", o: [["yellow", "Yellow"], ["red", "Red"], ["green", "Green"], ["blue", "Blue"]], h: "The colour of the bubble on the AtomS3 screen. It has no effect on the readings." } ] },
+  { g: "Bubble counting", t: "Change these one at a time and watch the Serial tab, so you can see what each change does.", f: [
+    { n: "sensitivity", l: "Activity sensor", k: "num", min: 0, max: 2000, h: "Gyro: 3 to 6 on the AtomS3, 6 to 10 on the ESP32-S3 DevKit. A lower value counts more bubbles, a higher value fewer. 1000 switches to the sound sensor, 0 switches bubble counting off. Changing between gyro, sound and off restarts the logger." },
+    { n: "rearm_pct", l: "Re-arm level, % of limit", k: "num", min: 0, max: 100, gyro: 1, h: "Gyro only. After a bubble, the signal must fall below this share of the limit before the next bubble counts, so one ringing bubble is counted once. Use 60 to 95, 0 is off. Lower gives fewer repeats, but a shaky signal can miss bubbles." },
+    { n: "auto_sens", l: "Automatic sensitivity", k: "sel", o: [["off", "Off"], ["on", "On"]], gyro: 1, h: "Gyro only. On: the logger raises the limit a little when it sees bubbles counted twice, and lowers it when it does not, never more than 20 % from the Activity sensor value. Off: the value you typed is used as it is." },
+    { n: "outlier_filter", l: "Outlier filter", k: "sel", o: [["on", "On"], ["off", "Off"]], h: "On: a sudden jump in bubbles per minute is treated as a false reading and the previous value is sent instead. Turn it Off to see the raw values, or when a real change is being held back." },
+    { n: "serial_detail", l: "Serial output detail", k: "sel", o: [["short", "Short"], ["normal", "Normal"], ["full", "Full"]], h: "How much the logger writes to the Serial Monitor and the Serial tab. Short: one line per cycle plus the plug lines. Normal: the cycle in labelled parts. Full: every detail, also each bubble." },
+    { n: "sound_us", l: "Sound filter, microseconds", k: "num", min: 0, max: 1000, snd: 1, h: "Sound sensor only. Ignores very short sound spikes. Raise it if ghost bubbles remain after the potentiometer is set. Use 50 to 250, 0 is off." } ] },
+  { g: "eHydrometer (gravity)", t: "A Tilt, RAPT Pill or iSPINDEL sends gravity and temperature to the logger over Bluetooth or Wi-Fi, and the logger forwards them to Brewfather. The gravity then appears in this app. Change it only when you swap or add a hydrometer.", f: [
+    { n: "TILT", l: "eHydrometer in use", k: "tilt", h: "0 = none (the logger alone). Tilt colour 1 to 8: 1 Red, 2 Green, 3 Black, 4 Purple, 5 Orange, 6 Blue, 7 Yellow, 8 Pink. RAPT Pill: 100 if you have one, or its MAC address like 78:e3:6d:3d:11:7c. iSPINDEL: its chip ID, a number." },
+    { n: "my_polynominal", l: "Gravity correction (polynomial)", k: "poly", h: "Corrects the gravity before it is used. sg is the gravity as the hydrometer reports it. 1*sg is no correction, 1*sg+0.003 adds 3 points. Some iSPINDEL setups need 1000*sg, depending on whether the polynomial was made with decimals. The example below uses sg = 1.050." } ] },
+  { g: "Brewfather", t: "Where the logger sends bubbles and temperature, and how it reads the set temperature. The batch number is set per brew, on the Brew tab.", f: [
+    { n: "brewfather", l: "Brewfather URL (stream/webhook)", k: "txt", ml: 99, h: "The Custom Stream link from Brewfather." },
+    { n: "bf_user", l: "User ID", k: "txt", ml: 63, h: "Your Brewfather user ID." },
+    { n: "bf_key", l: "API key (scope: batches.read)", k: "txt", ml: 255, h: "An API key with the batches.read scope, used to read the set temperature. Keep it to yourself." } ] },
+  { g: "Temperature control", t: "Switch a WiFi plug for heating and for cooling. Test the plugs on the Plug tab before you rely on them. The set temperature itself comes from your Brewfather batch.", f: [
+    { n: "temp_control", l: "Heating plug", k: "sel", o: [["no", "No"], ["shelly", "Shelly"], ["tasmota", "Tasmota"]], h: "What kind of plug switches the heater." },
+    { n: "ip_heating", l: "Heating plug IP address", k: "ip", h: "For example 192.168.1.50. Give the plug a fixed address in your router, so it does not change." },
+    { n: "temp_control1", l: "Cooling plug", k: "sel", o: [["no", "No"], ["shelly", "Shelly"], ["tasmota", "Tasmota"]], h: "What kind of plug switches the fridge or cooler." },
+    { n: "ip_cooling", l: "Cooling plug IP address", k: "ip", h: "For example 192.168.1.51." },
+    { n: "hysteresis", l: "Hysteresis, degrees", k: "num", min: 0.1, max: 10, step: 0.1, h: "The margin around the set temperature. With 0.5 and a set temperature of 18, cooling starts at 18.5 and stops again at 18, and heating starts at 17.5. A larger margin switches the plug less often, which is kinder to a fridge compressor." } ] }
+];
+const EXTRA = [
+  { g: "Display", t: "The AtomS3 screen.", f: [
+    { n: "disp_rot", l: "Display rotation", k: "sel", o: [["0", "Normal (0°)"], ["1", "90°"], ["2", "180° (upside down)"], ["3", "270°"]], h: "Turns the picture on the logger's screen. The logger restarts when you change it." } ] },
+  { g: "Pressure sensor", t: "Calibration of the pressure sensor. It should be a 55 PSI sensor.", f: [
+    { n: "baseline_volt", l: "Baseline volt", k: "num", min: 0, max: 100000, step: 0.001, h: "The voltage at zero pressure." },
+    { n: "PSI_faktor", l: "PSI factor", k: "num", min: 0, max: 100000, step: 0.001, h: "Converts the voltage above the baseline to PSI." } ] },
+  { g: "Pins", t: "Which pin each sensor uses. The logger refuses two sensors on one pin and then saves nothing. Changing a pin restarts the logger.", f: [
+    { n: "pin_bubble", l: "Bubble sensor", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"],["38","G38 (AtomS3 Lite)"],["39","G39 (AtomS3 Lite)"]], h: "" },
+    { n: "pin_pressure", l: "Pressure sensor (analog)", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"]], h: "" },
+    { n: "pin_cable", l: "Temp probe", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"],["38","G38 (AtomS3 Lite)"],["39","G39 (AtomS3 Lite)"]], h: "" },
+    { n: "pin_gnd", l: "Sensor GND pin", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"],["38","G38 (AtomS3 Lite)"],["39","G39 (AtomS3 Lite)"]], h: "" },
+    { n: "pin_vcc", l: "Sensor 3V3 pin", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"],["38","G38 (AtomS3 Lite)"],["39","G39 (AtomS3 Lite)"]], h: "" },
+    { n: "pin_gnd2", l: "Sensor GND pin 2", k: "sel", o: [["-1","Not used"],["0","G0"],["1","G1"],["2","G2"],["3","G3"],["4","G4"],["5","G5"],["6","G6"],["7","G7"],["8","G8"],["9","G9"],["10","G10"],["38","G38 (AtomS3 Lite)"],["39","G39 (AtomS3 Lite)"]], h: "" } ] },
+  { g: "Network name", t: "The logger's name on your network.", f: [
+    { n: "host_name", l: "Host name", k: "host", h: "The page then opens at name.local. Give each logger its own name. The logger restarts when you change it, and this page then has to be opened at the new address." } ] },
+  { g: "License", t: "Your license key.", f: [
+    { n: "Token", l: "License key", k: "txt", ml: 128, h: "Currently free to use, so leave it alone. The logger restarts when you change it." } ] },
+  { g: "Web page login", t: "The user name and password you use to open the logger's pages, this app included.", f: [
+    { n: "web_user", l: "User name", k: "txt", ml: 31, req: 1, h: "" },
+    { n: "web_pass", l: "New password", k: "pw", h: "Leave empty to keep the current password. At least 4 characters." },
+    { n: "web_pass2", l: "New password again", k: "pw2", h: "" } ] }
+];
+SETTINGS.push(...EXTRA);
+const SETFIELDS = SETTINGS.flatMap(g => g.f);
+const unesc = x => x.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function parseSettings(html) {
+  const o = {};
+  for (const fd of SETFIELDS) {
+    if (fd.k === "pw" || fd.k === "pw2") { o[fd.n] = ""; continue; }
+    if (fd.k === "sel") {
+      const m = html.match(new RegExp("<select name='" + fd.n + "'>([\\s\\S]*?)</select>")); if (!m) continue;
+      const x = m[1].match(/<option value='([^']*)' selected/); o[fd.n] = x ? unesc(x[1]) : (m[1].match(/<option value='([^']*)'/) || [0, ""])[1];
+    } else {
+      const m = html.match(new RegExp("<input[^>]*name='" + fd.n + "'[^>]*value='([^']*)'")); if (m) o[fd.n] = unesc(m[1]).trim();
+    }
+  }
+  return o;
+}
+const sensMode = t => { const x = parseFloat(t); return !x ? 0 : x < 999 ? 1 : x === 1000 ? 2 : x > 2000 ? 3 : 4; };
+async function loadSettings() {
+  if (!S.brew.host) { $("setInfo").textContent = "Connect to the logger first (Brew tab)."; return; }
+  $("setInfo").textContent = "Reading the settings...";
+  try {
+    const r = await rootGet(), o = parseSettings(r.body);
+    if (!Object.keys(o).length) throw new Error("This does not look like the logger's settings page.");
+    S.set = { orig: o, cur: Object.assign({}, o) };
+    $("setInfo").textContent = window.__WEB ? "" : "Read " + new Date().toLocaleTimeString() + ". " + Object.keys(o).length + " settings.";
+    $("setSumBox").hidden = true; renderSettings();
+  } catch (e) { $("setInfo").textContent = ""; showMsg(e.message); }
+}
+function setIssue(fd, v) {
+  v = String(v).trim();
+  if (fd.k === "num") { const x = Number(v); if (v === "" || !isFinite(x)) return fd.l + " must be a number."; if (x < fd.min || x > fd.max) return fd.l + " must be between " + fd.min + " and " + fd.max + "."; }
+  if (fd.k === "tilt" && !/^(\d{1,10}|([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})$/.test(v)) return fd.l + ": use a number (0 to 8, 100, or an iSPINDEL chip ID) or a MAC address like 78:e3:6d:3d:11:7c.";
+  if (fd.k === "poly") { if (v.length < 1 || v.length > 190) return fd.l + " must be 1 to 190 characters long."; if (!/^[0-9A-Za-z_+\-*\/^().,\s]+$/.test(v)) return fd.l + " has a character the logger cannot use."; if (!/\bsg\b/.test(v)) return fd.l + " must use sg, for example 1*sg."; }
+  if (fd.k === "ip" && v !== "" && !/^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(v)) return fd.l + " does not look right.";
+  if (fd.ml && v.length > fd.ml) return fd.l + " is too long (at most " + fd.ml + " characters).";
+  if (fd.req && v === "") return fd.l + " cannot be empty.";
+  if (fd.k === "host" && !/^[A-Za-z0-9][A-Za-z0-9-]{0,30}$/.test(v)) return fd.l + ": use 1 to 31 letters, digits or hyphens, starting with a letter or digit.";
+  if (fd.k === "pw" && v !== "" && v.length < 4) return "The new password must be at least 4 characters.";
+  if ((fd.k === "pw" || fd.k === "pw2") && S.set && String(S.set.cur.web_pass || "") !== String(S.set.cur.web_pass2 || "")) return "The two passwords are not the same.";
+  if (/[\x00-\x1f]/.test(v)) return fd.l + " has a strange character.";
+  return "";
+}
+function renderSettings() {
+  if (!S.set) { $("setForm").innerHTML = ""; delete $("setForm").dataset.built; return; }
+  const c = S.set.cur, o = S.set.orig, snd = parseFloat(c.sensitivity) === 1000;
+  $("setUrl").textContent = "http://" + S.brew.host;
+  if (!$("setForm").dataset.built) {
+    $("setForm").innerHTML = SETTINGS.map(g => '<div class="sgrp">' + g.g + "</div><p class=\"note\">" + g.t + "</p>" + g.f.map(fd =>
+      '<div class="srow" id="sr-' + fd.n + '"><div><label for="sf-' + fd.n + '">' + fd.l + '</label></div><div>' +
+      (fd.k === "sel" ? '<select id="sf-' + fd.n + '">' + fd.o.map(x => '<option value="' + x[0] + '">' + x[1] + "</option>").join("") + "</select>"
+        : '<input id="sf-' + fd.n + '" ' + (fd.k === "num" ? 'type="text" inputmode="decimal"' : fd.k === "pw" || fd.k === "pw2" ? 'type="password"' : 'type="text"') + ' autocomplete="off">') +
+      "<small>" + fd.h + '</small><small id="sp-' + fd.n + '"></small><small class="bad" id="se-' + fd.n + '"></small></div></div>').join("")).join("");
+    $("setForm").dataset.built = "1";
+    for (const fd of SETFIELDS) { const el = $("sf-" + fd.n); el.oninput = el.onchange = () => { if (S.set) { S.set.cur[fd.n] = el.value; renderSettings(); } }; }
+  }
+  for (const fd of SETFIELDS) {
+    const el = $("sf-" + fd.n), row = $("sr-" + fd.n);
+    if (!(fd.n in o)) { row.hidden = true; continue; }
+    row.hidden = false;
+    if (document.activeElement !== el) el.value = c[fd.n];
+    row.classList.toggle("chg", String(c[fd.n]).trim() !== String(o[fd.n]).trim());
+    row.classList.toggle("dim", !!((fd.snd && !snd) || (fd.gyro && snd)));
+    $("se-" + fd.n).textContent = String(c[fd.n]).trim() !== String(o[fd.n]).trim() ? setIssue(fd, c[fd.n]) : "";
+    if (fd.k === "poly") {
+      let t = ""; const e = String(c[fd.n]).trim();
+      if (e && /^[\d.\s+\-*\/^()sg]+$/.test(e)) { try { const y = Function("sg", '"use strict";return (' + e.replace(/\^/g, "**") + ")")(1.05); if (isFinite(y)) t = "Example: the hydrometer says 1.050, the logger uses " + (Math.abs(y) < 5 ? y.toFixed(4) : y.toFixed(1)) + "."; } catch (x) {} }
+      $("sp-" + fd.n).textContent = t;
+    }
+  }
+}
+function setChanges() {
+  const ch = [], bad = [];
+  for (const fd of SETFIELDS) {
+    if (!S.set || !(fd.n in S.set.orig)) continue;
+    const a = String(S.set.orig[fd.n]).trim(), b = String(S.set.cur[fd.n]).trim();
+    if (a === b) continue;
+    const iss = setIssue(fd, b); if (iss) bad.push(iss);
+    const lab = x => fd.o ? (fd.o.find(p => p[0] === x) || [0, x])[1] : x;
+    const hid = fd.k === "pw" || fd.k === "pw2"; ch.push({ fd, from: hid ? "" : lab(a), to: hid ? "(hidden)" : lab(b), val: b });
+  }
+  return { ch, bad };
+}
+async function curlPost(fields, path = "/save", b = S.brew) {
+  const url = "http://" + (b.host || "").trim() + path;
+  const esc = x => String(x).replace(/(["\\])/g, "\\$1");
+  let conf = 'user = "' + esc(b.user || "admin") + ":" + esc(rtOf(b).pw) + '"\n';
+  if (!fields.length) conf += 'request = "POST"\n';
+  for (const [k, v] of fields) conf += 'data-urlencode = "' + esc(k) + "=" + esc(v) + '"\n';
+  let r;
+  try { r = await sh("/usr/bin/curl -sS -i --max-time 20 --config - " + q(url), conf, 25000); } catch (e) { throw new Error("Could not run curl: " + e.message); }
+  if (r.code !== 0) throw new Error((r.stderr || "").trim() || "curl failed (" + r.code + ")");
+  const out = r.stdout, cut = out.search(/\r?\n\r?\n/), head = cut < 0 ? out : out.slice(0, cut), body = cut < 0 ? "" : out.slice(cut).replace(/^\r?\n\r?\n/, "");
+  const st = head.match(/^HTTP\/[\d.]+ (\d+)/); return { status: st ? +st[1] : 0, body };
+}
+function wireSettings() {
+  $("setReload").onclick = loadSettings;
+  confirmPress($("wifiPortal"), "Change Wi-Fi (open the setup portal)", async () => {
+    $("wifiRes").textContent = "Working...";
+    try { await curlPost([], "/wifiportal"); $("wifiRes").textContent = "The logger is restarting into the setup portal."; }
+    catch (e) { $("wifiRes").textContent = "The logger is restarting into the setup portal (the connection closed, as expected)."; }
+  });
+  confirmPress($("hsClear"), "Start a new history", async () => {
+    $("hsRes").textContent = "Working...";
+    try { const r = await curlPost([], "/history/clear"); $("hsRes").textContent = r.status === 200 ? "Done. The logger's history is empty." : "The logger answered HTTP " + r.status + (r.status === 404 ? " (it needs firmware 1.3)." : "."); if (r.status === 200) poll(); }
+    catch (e) { $("hsRes").textContent = "Could not reach the logger: " + e.message; }
+  });
+  $("setReset").onclick = () => { if (S.set) { S.set.cur = Object.assign({}, S.set.orig); $("setSumBox").hidden = true; renderSettings(); } };
+  $("setCancel").onclick = () => { $("setSumBox").hidden = true; };
+  $("setSave").onclick = () => {
+    const res = $("setRes"); res.hidden = true;
+    if (!S.set) { res.hidden = false; res.textContent = "Read the settings from the logger first."; return; }
+    const { ch, bad } = setChanges();
+    if (!ch.length) { res.hidden = false; res.textContent = "Nothing is changed."; return; }
+    if (bad.length) { res.hidden = false; res.textContent = "Not sent:\n" + bad.join("\n"); return; }
+    const restart = ch.some(x => x.fd.n === "sensitivity" && sensMode(S.set.orig.sensitivity) !== sensMode(x.val));
+    const nm = x => ch.some(y => y.fd.n === x);
+    const extraNote = (ch.some(x => /^(pin_|disp_rot|host_name|Token)/.test(x.fd.n)) ? "\n\nThe logger will restart. It is back after about 15 seconds." : "") +
+      (nm("host_name") ? "\nThe logger then answers at its new name, so open this app again at http://" + (S.set.cur.host_name || "name") + ".local/app" : "") +
+      (nm("web_pass") || nm("web_user") ? "\n\nThe web login changes. The browser will ask for the new login the next time." : "");
+    $("setSum").textContent = ch.map(x => x.fd.l + ":  " + (x.from || "(empty)") + "  ->  " + (x.to || "(empty)")).join("\n") +
+      (restart ? "\n\nThe Activity sensor changes between gyro, sound or off, so the logger will restart. It is back after about 15 seconds." : "") +
+      (ch.some(x => /^(TILT|my_polynominal)$/.test(x.fd.n)) ? "\n\nThe new eHydrometer setting is used from the next cycle. Watch the gravity tile in the Brew tab to see that it still arrives." : "") +
+      (ch.some(x => /^(temp_control|temp_control1|ip_heating|ip_cooling|hysteresis)$/.test(x.fd.n)) ? "\n\nTemperature control changes apply at the next cycle. Check the Plug tab afterwards." : "") + extraNote;
+    $("setSumBox").hidden = false; $("setSumBox").scrollIntoView({ block: "nearest" });
+  };
+  $("setGo").onclick = async () => {
+    const res = $("setRes"), { ch, bad } = setChanges(); $("setSumBox").hidden = true; res.hidden = false;
+    if (!ch.length || bad.length) { res.textContent = bad.join("\n") || "Nothing is changed."; return; }
+    res.textContent = "Sending...";
+    try {
+      const r = await curlPost(ch.map(x => [x.fd.n, x.val]));
+      const txt = r.body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+      if (r.status === 401) res.textContent = "The logger refused the user name or password. Nothing was saved.";
+      else if (r.status !== 200 || /Not saved|Could not write|not the same/i.test(txt)) res.textContent = "The logger did not save: " + (txt || "HTTP " + r.status);
+      else {
+        const rs = /Restarting/i.test(txt);
+        res.textContent = "Saved. " + (rs ? "The logger is restarting, the app reads the settings again in 15 seconds." : "The change is active now.") + "\n" + ch.map(x => x.fd.l + ": " + x.to).join("\n");
+        S.set = null; setTimeout(() => { if (S.tab === "set") loadSettings(); else S.set = null; poll(); }, rs ? 15000 : 3500);
+      }
+    } catch (e) { res.textContent = "Could not reach the logger: " + e.message; }
+  };
+}
+
+/* ---------- the logger's own history (firmware 1.3 and newer) ---------- */
+const HSTATE = ["idle", "heat", "cool", "off"];
+async function syncHistory(b) {
+  const c = rtOf(b);
+  if (c.histOk === false || b.example) return 0;
+  let added = 0;
+  for (let page = 0; page < 60; page++) {
+    let r;
+    try { r = await curlGet("/history?limit=1000&from=" + (b.hsNext || 0), b); }
+    catch (e) { if (/HTTP 404/.test(e.message)) { c.histOk = false; return added; } throw e; }
+    let d; try { d = JSON.parse(r.body); } catch (e) { c.histOk = false; return added; }
+    if (!d || !Array.isArray(d.rec)) { c.histOk = false; return added; }
+    c.histOk = true; c.hsInfo = { first: d.first, next: d.next, fw: d.fw, cycle: d.cycle };
+    if (d.cycle) c.cycleS = d.cycle;
+    if (b.hsId !== undefined && (b.hsId !== d.id || d.reset)) {   // the logger started a new history: read it from its start, keep what this brew already has
+      b.hsId = d.id; b.hsNext = d.first; continue;
+    }
+    if (b.hsId === undefined) {                                     // first time: the history replaces readings that were estimated from the log
+      b.hsId = d.id;
+      const t0 = d.rec.map(x => x[0]).find(x => x !== null);
+      if (t0 !== undefined) b.samples = b.samples.filter(x => x.hs || x.t < t0 * 1000);
+    }
+    const new_ = [];
+    for (const x of d.rec) {
+      const t = x[0] === null ? null : x[0] * 1000; if (t === null) continue;
+      if (b.end && t > b.end + 60000) continue;
+      if (!b.startAuto && b.start && t < b.start - 60000) continue;
+      const smp = { t, hs: true, bpm: x[1] === null ? 0 : x[1], temp: x[2], psi: x[3], sg: x[4] };
+      if (x[6] < 4) { smp.pg = { a: HSTATE[x[6]] }; if (x[5] !== null) smp.pg.st = x[5]; }
+      new_.push(smp);
+    }
+    if (new_.length) {
+      if (b.startAuto && !b.samples.length && new_[0].t < b.start) b.start = new_[0].t;
+      const have = new Set(b.samples.map(z => z.t));
+      for (const z of new_) if (!have.has(z.t)) { b.samples.push(z); added++; }
+      b.samples.sort((p, q) => p.t - q.t);
+    }
+    b.hsNext = d.next;
+    if (d.from + d.rec.length >= d.next) break;                     // caught up
+    b.hsNext = d.from + d.rec.length;
+  }
+  return added;
+}
+function renderHistInfo() {
+  const i = S.hsInfo, el = $("hsInfo"); if (!el) return;
+  if (S.histOk === true && i) {
+    const n = i.next - i.first, days = n * (i.cycle || 360) / 86400;
+    el.textContent = n + " readings in the logger, about " + (days < 2 ? Math.round(days * 24) + " hours" : days.toFixed(1) + " days") + " (firmware " + i.fw + ").";
+  } else if (S.histOk === false) el.textContent = "This logger has no history yet. Firmware 1.3 or newer keeps the last months of readings, so the app can catch up after it was closed.";
+  else el.textContent = "Not read yet.";
+}
+
+/* ---------- start ---------- */
+const LOGO = "data:image/png;base64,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";   // the FermentCAP logo tile, used as the app icon and in the header
+function drawIcon() {
+  return LOGO;
+}
+function drawIconOld() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#2b1d0e"; x.beginPath(); x.roundRect(8, 8, 240, 240, 52); x.fill();
+  x.fillStyle = "#e8963a"; x.beginPath(); x.roundRect(78, 70, 100, 130, 14); x.fill();
+  x.fillStyle = "#f6d89a"; x.fillRect(86, 78, 84, 28);
+  x.fillStyle = "#2b1d0e"; [[112, 150, 9], [140, 132, 6], [136, 172, 7]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  x.strokeStyle = "#7fcf6f"; x.lineWidth = 8; x.lineCap = "round"; x.beginPath(); x.moveTo(34, 214); x.lineTo(80, 196); x.lineTo(128, 224); x.lineTo(176, 190); x.lineTo(224, 208); x.stroke();
+  return c.toDataURL("image/png");
+}
+function gate(html) { $("gate").innerHTML = html; $("gate").hidden = false; }
+/* ---------- the web version keeps equipment, earlier brews and brew details on the logger ---------- */
+const WS = { doc: { equip: {}, polys: {}, brews: {} }, ready: false, t: null, busy: false, fails: 0, last: "" };
+const wsJ = o => JSON.stringify(o);
+const wsMetaOf = b => ({ name: b.name, vol: b.vol, og: b.og, fg: b.fg, start: b.start, startAuto: b.startAuto, end: b.end, archived: !!b.archived, poly: b.poly || null, equip: b.equip || "", bf: b.bf || "", ov: b.ov || "", created: b.created });
+function wsPushSoon(ms = 2500) { clearTimeout(WS.t); WS.t = setTimeout(wsPush, ms); }
+function wsStage() {                                    // what differs between this browser and the shared copy gets a new time stamp
+  if (!WS.ready) return false;
+  const now = Date.now(); let ch = false;
+  const sync = (kind, local) => {
+    const m = WS.doc[kind];
+    for (const [id, d] of local) { const cur = m[id]; if (!cur || cur.d === null || wsJ(cur.d) !== wsJ(d)) { m[id] = { d: JSON.parse(wsJ(d)), mod: now }; ch = true; } }
+    for (const id in m) if (m[id].d !== null && !local.has(id)) { m[id] = { d: null, mod: now }; ch = true; }
+  };
+  sync("equip", new Map((S.cfg.equip || []).map(e => [e.id, e])));
+  sync("polys", new Map((S.polys || []).map(r => [r.id, r])));
+  const seen = new Set();
+  for (const b of [...Object.values(S.live), S.brew]) if (b && !seen.has(b.id) && !b.placeholder && !b.example) {
+    seen.add(b.id);
+    const d = JSON.parse(wsJ(wsMetaOf(b))), cur = WS.doc.brews[b.id];
+    if (!cur || cur.d === null || wsJ(cur.d) !== wsJ(d)) { WS.doc.brews[b.id] = { d, mod: now }; ch = true; }
+  }
+  if (ch) wsPushSoon();
+  return ch;
+}
+function wsGone(id) { WS.doc.brews[id] = { d: null, mod: Date.now() }; wsPushSoon(); }
+async function wsGet() { const r = await fetch("/api/brews", { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); const j = await r.json(); return j && typeof j === "object" ? j : {}; }
+function wsMerge(rem) {                                 // newest time stamp wins, per item
+  let ch = false;
+  for (const kind of ["equip", "polys", "brews"]) {
+    const m = WS.doc[kind], r = rem[kind] || {};
+    for (const id in r) { const x = r[id]; if (!x || typeof x.mod !== "number") continue; if (!m[id] || x.mod > m[id].mod) { m[id] = x; ch = true; } }
+  }
+  return ch;
+}
+async function wsDrop(id, b) {
+  try { await desktop.shell.trashItem(DIR + "/" + id + ".json"); } catch (e) {}
+  delete S.live[id]; try { stopPolling(b); } catch (e) {} delete RT[id];
+  if (S.brew && S.brew.id === id) { const rest = await listBrews(); if (rest.length) await openBrew((rest.find(x => !x.archived) || rest[0]).id); }
+}
+async function wsApply() {                              // make this browser look like the shared copy
+  let ui = false, cur = false;
+  const wantE = Object.values(WS.doc.equip).filter(x => x.d !== null).map(x => x.d), haveE = S.cfg.equip || [];
+  if (wantE.length !== haveE.length || wantE.some(e => wsJ(e) !== wsJ(haveE.find(h => h.id === e.id)))) { S.cfg.equip = JSON.parse(wsJ(wantE)); await saveCfg(); ui = true; }
+  const wantP = Object.values(WS.doc.polys).filter(x => x.d !== null).map(x => x.d), haveP = S.polys || [];
+  if (wantP.length !== haveP.length || wantP.some(e => wsJ(e) !== wsJ(haveP.find(h => h.id === e.id)))) { S.polys = JSON.parse(wsJ(wantP)); savePolysSoon(); ui = true; }
+  let ids = null;
+  for (const id in WS.doc.brews) {
+    const e = WS.doc.brews[id];
+    let b = S.live[id] || (S.brew && S.brew.id === id ? S.brew : null);
+    if (!b) { if (!ids) ids = new Set((await listBrews()).map(x => x.id)); if (ids.has(id)) { b = await loadJson(DIR + "/" + id + ".json"); if (b) adopt(b); } }
+    if (e.d === null) { if (b) { await wsDrop(id, b); ui = true; } continue; }
+    const d = e.d;
+    if (b) {
+      if (wsJ(wsMetaOf(b)) === wsJ(d)) continue;
+      Object.assign(b, { name: d.name, vol: d.vol, og: d.og, fg: d.fg, start: d.start, startAuto: d.startAuto, end: d.end, archived: d.archived, equip: d.equip, bf: d.bf || null, ov: d.ov || null });
+      if (d.created) b.created = d.created;
+      if (d.poly) b.poly = JSON.parse(wsJ(d.poly)); else delete b.poly;
+      if (b.archived) { delete S.live[id]; try { stopPolling(b); } catch (x) {} }
+      else { b.on = true; S.live[id] = b; const c = rtOf(b); c.pw = c.pw || "web"; if (!c.on) startPolling(b); }
+      await saveBrew(b); ui = true; if (S.brew && S.brew.id === id) cur = true;
+    } else {
+      const nb = newBrewObj(d.name); nb.id = id;
+      Object.assign(nb, { vol: d.vol, og: d.og, fg: d.fg, start: d.start, startAuto: d.startAuto, end: d.end, archived: d.archived, equip: d.equip, bf: d.bf || null, ov: d.ov || null, created: d.created || nb.created, host: location.host, user: "admin" });
+      if (d.poly) nb.poly = JSON.parse(wsJ(d.poly));
+      adopt(nb); await saveBrew(nb);
+      if (!nb.archived) { S.live[id] = nb; const c = rtOf(nb); c.pw = "web"; startPolling(nb); }
+      ui = true;
+    }
+  }
+  if (ui) {
+    await refreshBrewSel();
+    if (cur && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) fillForm();
+    render();
+  }
+}
+async function wsPush() {
+  if (WS.busy) { wsPushSoon(); return; }
+  WS.busy = true;
+  try {
+    wsStage();
+    if (wsMerge(await wsGet())) await wsApply();       // someone else saved meanwhile: take theirs in first
+    const cut = Date.now() - 60 * 86400000;
+    for (const k in WS.doc) for (const id in WS.doc[k]) if (WS.doc[k][id].d === null && WS.doc[k][id].mod < cut) delete WS.doc[k][id];
+    const body = wsJ({ v: 1, equip: WS.doc.equip, polys: WS.doc.polys, brews: WS.doc.brews });
+    if (new TextEncoder().encode(body).length > 29000) { showMsg("The logger has no more room for brew details. Delete old brews or equipment."); return; }
+    if (body !== WS.last) {
+      const r = await fetch("/api/brews", { method: "POST", headers: { "Content-Type": "text/plain" }, body });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      WS.last = body;
+    }
+    WS.fails = 0;
+  } catch (e) { if (++WS.fails === 3) showMsg("Could not save the brew details on the logger: " + e.message); wsPushSoon(20000); }
+  finally { WS.busy = false; }
+}
+async function wsStart() {
+  const pull = async () => {
+    if (WS.busy) return; WS.busy = true;
+    try {
+      if (WS.ready) wsStage();
+      const rem = await wsGet();
+      if (!WS.ready) {
+        wsMerge(rem); await wsApply();
+        const sb = S.brew, others = Object.keys(WS.doc.brews).filter(id => WS.doc.brews[id].d && !sb || (sb && id !== sb.id && WS.doc.brews[id].d));
+        if (sb && sb.name === "My first brew" && sb.og == null && sb.vol == null && !sb.equip && others.length) {      // an unused stand-in is not kept next to the brews of this logger
+          const keep = others.find(id => !WS.doc.brews[id].d.archived) || others[0];
+          try { await desktop.shell.trashItem(DIR + "/" + sb.id + ".json"); } catch (e) {}
+          delete S.live[sb.id]; try { stopPolling(sb); } catch (e) {} delete RT[sb.id];
+          await openBrew(keep);
+        }
+        WS.ready = true; WS.busy = false; wsStage();
+      }
+      else if (wsMerge(rem)) await wsApply();
+    } catch (e) {} finally { WS.busy = false; }
+  };
+  await pull();
+  setInterval(pull, 60000);
+}
+
+async function init() {
+  $("logo").src = LOGO;
+  buildToggles();
+  try { desktop = await window.claude?.use?.("desktop"); } catch (e) { desktop = null; }
+  hasFs = !!desktop?.fs; hasExec = !!desktop?.childProcess;
+  if (hasFs) {
+    desktop.app?.dock?.setIcon(drawIcon()).catch(() => {});
+    desktop.window?.setOptions({ width: 1120, height: 860, minWidth: 620, minHeight: 520 }).catch(() => {});
+    try { const p = await desktop.permissions.state("full-access"); if (p === "prompt") await desktop.permissions.request(["full-access"]); } catch (e) {}
+  }
+  let cfg = hasFs ? await loadJson(DIR + "/settings.json") : null;
+  if (cfg) S.cfg = Object.assign(S.cfg, cfg);
+  if (window.__WEB) S.cfg.every = 30;
+  if (S.cfg.show && typeof S.cfg.show === "object") for (const k in S.show) if (typeof S.cfg.show[k] === "boolean") S.show[k] = S.cfg.show[k];   // the graph lines you ticked last time
+  { const pp = hasFs ? await loadJson(DIR + "/polynomials.json") : null; S.polys = Array.isArray(pp) ? pp : []; }
+  for (const v of (Array.isArray(S.cfg.known) ? S.cfg.known : [])) if (v && v.host) remember(v.host, v.user);
+  if (hasFs) {
+    const l = await listBrews();
+    const id = S.cfg.active && l.find(x => x.id === S.cfg.active) ? S.cfg.active : l[0]?.id;
+    for (const x of l) if (!x.archived) { const b = await loadJson(DIR + "/" + x.id + ".json"); if (b) { adopt(b); S.live[b.id] = b; } }   // every running brew is read in the background
+    S.brew = id ? (S.live[id] || adopt(await loadJson(DIR + "/" + id + ".json") || newBrewObj("My first brew"))) : null;
+  }
+  if (!S.brew) { S.brew = adopt(newBrewObj("My first brew")); S.brew.placeholder = true; S.brew.on = false; S.cfg.active = S.brew.id; if (!hasFs) S.brews.push(S.brew); if (hasFs) await saveBrew(); }
+  if (!S.brew.archived && !S.brew.placeholder) S.live[S.brew.id] = S.brew;
+  if (hasExec) for (const b of Object.values(S.live)) if (b.host && S.cfg.keep) rtOf(b).pw = await kcGet(b);
+  $("main").hidden = false;
+  if (!hasFs) {
+    let st = "unavailable"; try { st = await desktop?.install?.state(); } catch (e) {}
+    gate('<b>This view cannot reach your logger.</b> The logger lives on your home Wi-Fi, so the app has to run as an installed Mac app. ' +
+      (st === "available" ? 'Install it, open it from your apps, and allow the access it asks for.<div class="row" style="margin-top:10px"><button id="inst" class="pri">Install as Mac app</button></div>' :
+       st === "installed" ? 'It is installed on this Mac: open it from your apps.<div class="row" style="margin-top:10px"><button id="inst" class="pri">Open app</button></div>' :
+       'Open this page in the Claude desktop app and use <i>Install as app</i> in the artifact menu.') +
+      ' You can look around with the example data below.');
+    const bt = $("inst"); if (bt) bt.onclick = async () => { try { const r = st === "installed" ? await desktop.install.open() : await desktop.install.request(); if (r === "failed") showMsg("The install did not start."); } catch (e) { showMsg(e.message); } };
+    ["connect", "disconnect", "pollNow", "folder", "delBrew"].forEach(i => $(i).disabled = true);
+  }
+  const applyGraph = () => { const hide = !!S.cfg.hideGraph; $("gbody").hidden = hide; $("gtoggle").setAttribute("aria-expanded", String(!hide)); $("gtoggle").title = hide ? "Show the graph" : "Hide the graph"; $("gtoggle").querySelector(".ar").textContent = hide ? "▸" : "▾"; };
+  applyGraph();
+  $("gtoggle").onclick = () => { S.cfg.hideGraph = !S.cfg.hideGraph; applyGraph(); saveCfg(); if (!S.cfg.hideGraph) render(); };
+  fillForm(); wireForm(); wirePlug(); await refreshBrewSel(); render();
+  if (window.__WEB) wsStart();
+  addEventListener("resize", () => { clearTimeout(init.rt); init.rt = setTimeout(render, 120); });
+  renderStrip();
+  if (hasExec) {
+    for (const b of Object.values(S.live)) if (b.on && b.host && rtOf(b).pw) startPolling(b);
+    S.timer = setInterval(tick, 2500);
+    if (window.__WEB && S.brew && !S.brew.archived && !S.brew.example) {      // the web version has no Connect button: start reading at once
+      const b = S.brew, c = rtOf(b);
+      if (b.placeholder) { b.placeholder = false; S.live[b.id] = b; }
+      b.on = true; b.host = b.host || location.host; c.pw = c.pw || "web"; if (!c.on) startPolling(b); saveSoon(b);
+    }
+    if (!S.nextTimer) S.nextTimer = setInterval(renderStatus, 1000);
+  }
+}
+init().catch(e => { gate("Something went wrong while starting: " + String(e.message || e).replace(/</g, "&lt;")); });
+window.S = S;</script>
+
+<script>
+(async function () {
+  const bar = document.createElement("div"); bar.id = "demoBar";
+  bar.textContent = "Example brew with made-up data, so you can try the FermentCAP app. Nothing here is saved.";
+  for (let i = 0; i < 150; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    const m = document.getElementById("main"), ex = document.getElementById("example");
+    if (m && !m.hidden && ex && window.S && window.S.brew) break;
+  }
+  try { document.getElementById("example").click(); } catch (e) {}
+  const top = document.querySelector(".app"); if (top) top.insertBefore(bar, top.firstChild);
+})();
+</script>
+</body>
+</html>
