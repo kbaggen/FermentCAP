@@ -49,7 +49,7 @@ Everything else lives on the homepage:
 * [Pins and wiring](https://kbaggen.github.io/FermentCAP/#hardware), for the ATOM S3R and the ESP32-S3 DevKitC-1
 * [3D-printable boxes](https://kbaggen.github.io/FermentCAP/#boxes): the box for the ATOM S3R with slide-on vibration and sound heads, and on the [box page](https://kbaggen.github.io/FermentCAP/boxes.html) the earlier ATOM S3R box and the boxes for the ESP32-S3 DevKitC-1 (also with slide-on heads), with STL and OpenSCAD files
 * [The sound sensor version](https://kbaggen.github.io/FermentCAP/sound.html): parts, pins, settings, tuning tips and the sound box
-* [The web interface and all settings](https://kbaggen.github.io/FermentCAP/#gui)
+* [The FermentCAP app on the logger](https://kbaggen.github.io/FermentCAP/#gui): brew log, graphs, plug control and all settings, plus a simple page at `/simple`
 * [Supported smart plugs](https://kbaggen.github.io/FermentCAP/#plugs)
 * The [wiki](https://github.com/kbaggen/FermentCAP/wiki) for pressure sensors, iSPINDEL and smart plugs
 

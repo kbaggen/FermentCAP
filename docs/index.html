@@ -156,7 +156,7 @@
       <a href="#boxes">Boxes</a>
       <a href="#install">Install</a>
       <a href="#setup">Setup</a>
-      <a href="#gui">Web interface</a>
+      <a href="#gui">The app</a>
       <a href="#plugs">Smart plugs</a>
       <a href="#faq">FAQ</a>
       <a href="support.html">Support</a>
@@ -194,7 +194,7 @@
       <div class="card"><div class="icon">🌡️</div><h3>Wort temperature</h3><p>Reads a waterproof DS18B20 probe, for an exact temperature even without an eHydrometer (TILT, RAPT Pill, iSPINDEL).</p></div>
       <div class="card"><div class="icon">⏱️</div><h3>Pressure</h3><p>Logs the pressure during fermentation with an analog 0.5–4.5 V pressure sensor. <a href="https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor">More on the wiki</a>.</p></div>
       <div class="card"><div class="icon">❄️</div><h3>Temperature control</h3><p>Reads the set temperature from your Brewfather fermentation plan and switches a fridge or heater through a Shelly or Tasmota smart plug.</p></div>
-      <div class="card"><div class="icon">📱</div><h3>Web interface</h3><p>Live overview and all settings at <code>fermentcap.local</code>, including a serial log, so you never need a USB cable.</p></div>
+      <div class="card"><div class="icon">📱</div><h3>The FermentCAP app</h3><p>Open <code>fermentcap.local</code> for a brew log with live graphs, bubbles per litre, alcohol, plug control, a serial log and all settings, so you never need a USB cable. A <a href="#gui">simple page</a> is there too.</p></div>
     </div>
   </div>
 </section>
@@ -514,9 +514,22 @@
 <section id="gui">
   <div class="wrap split" style="align-items:start">
     <div>
-      <div class="kicker">Web interface</div>
-      <h2>Live and local, all in your control</h2>
-      <p>Open <code>fermentcap.local</code>. At the top is an <b>overview</b> of what the logger is doing now, then a live <b>serial log</b>, and below it all <b>settings</b>.</p>
+      <div class="kicker">The FermentCAP app</div>
+      <h2>Your brew log, right on the logger</h2>
+      <p>Open <code>fermentcap.local</code> in any browser. The logger serves its own app, so there is nothing to install and no cloud. Everything stays on your network.</p>
+      <ul>
+        <li><b>Live graphs</b> of gravity, temperature, pressure, bubbles per minute and the sum of bubbles, with the lines you pick remembered.</li>
+        <li><b>One brew at a time:</b> name, start and end, OG and FG, the amount in litres and the equipment. It works out bubbles per litre, alcohol (ABV), attenuation and a gravity from the bubbles.</li>
+        <li><b>Polynomial help:</b> your finished brews on the same equipment give a suggested polynomial, and the headspace of the fermenter gives a starting guess for a new one.</li>
+        <li><b>Temperature control:</b> the Brewfather batch for each brew, an own set temperature that overrules Brewfather, the plug status and history, and buttons to test the plugs.</li>
+        <li><b>Serial log and all settings</b> in the same app, so you never need a USB cable.</li>
+        <li>The Mac version of the same app can keep your brews in a folder on the computer and follow several loggers.</li>
+      </ul>
+      <p class="note">Needs firmware version 1.5 or later. Older versions only have the simple page.</p>
+      <h3>The simple page</h3>
+      <p>The original page with a plain <b>overview</b> and all <b>settings</b> is still there at <code>fermentcap.local/simple</code>.</p>
+      <details>
+        <summary>What the simple page shows</summary>
       <div class="tablewrap"><table>
         <tr><th>Overview row</th><th>What it shows</th></tr>
         <tr><td><b>Brewfather set temp</b></td><td>The set temperature from your fermentation plan, with the batch number, or why Brewfather refused (wrong credentials, batch not found, no fermentation steps).</td></tr>
@@ -527,6 +540,7 @@
         <tr><td><b>Pressure</b></td><td>The pressure in PSI, or "No sensor".</td></tr>
         <tr><td><b>Next send/Cycle</b></td><td>A countdown to the next send to Brewfather.</td></tr>
       </table></div>
+      </details>
       <details>
         <summary>All settings explained</summary>
         <div class="tablewrap" style="margin-top:12px"><table>
@@ -554,8 +568,8 @@
       </details>
     </div>
     <div>
-      <div class="phone"><div class="scroll" id="phoneScroll"><img src="img/gui-full.jpg" alt="The full FermentCAP web interface: overview, serial log and settings"></div></div>
-      <p class="phone-cap">Scroll inside the phone to see the whole page.</p>
+      <div class="phone"><div class="scroll" id="phoneScroll"><img src="img/gui-full.jpg" alt="The simple page of the logger: overview, serial log and settings"></div></div>
+      <p class="phone-cap">The simple page, at <code>/simple</code>. Scroll inside the phone to see the whole page.</p>
     </div>
   </div>
 </section>
