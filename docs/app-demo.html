@@ -101,7 +101,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
 <style>#knownRow,#folder,#connect,#disconnect,#cardHist,#cardLogger,#macBadge{display:none!important}#aboutT{width:100%;border-collapse:collapse}#aboutT td{padding:4px 0;border-bottom:1px solid var(--line)}#aboutT td:last-child{text-align:right}
 .liveI{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:8px;border:1px solid var(--accent);border-radius:50%;color:var(--accent);font:600 11px/1 Georgia,serif;cursor:pointer;user-select:none}.liveTip{position:absolute;top:22px;right:-70px;z-index:20;width:min(260px,80vw);padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:400 12.5px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:left;cursor:default}.liveTip[hidden]{display:none}</style>
 <style>
-#msg,#t-plug,#t-serial,#t-set,#newBrew,#pollNow,#brewSel,#strip,#who,#gate,#example,#delBrew,#csv,#archBrew,#cardHist,#cardLogger,#cardEq .row,.liveI{display:none!important}
+#msg,#newBrew,#pollNow,#brewSel,#strip,#who,#gate,#example,#delBrew,#csv,#archBrew,#cardHist,#cardLogger,#cardEq .row,.liveI,#plugCopy,#plugReport{display:none!important}
 #demoBar{background:#f5b800;color:#1b1208;font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;padding:7px 14px;border-radius:9px;margin:0 0 12px}
 </style>
 </head>
@@ -1770,12 +1770,14 @@ async function init() {
   }
 }
 init().catch(e => { gate("Something went wrong while starting: " + String(e.message || e).replace(/</g, "&lt;")); });
-window.S = S;</script>
+window.S = S; window.renderSettings = renderSettings; window.fillPlugForm = fillPlugForm; window.renderSerial = renderSerial;</script>
 
 <script>
 (async function () {
   const bar = document.createElement("div"); bar.id = "demoBar";
-  bar.textContent = "Example brew with made-up data, so you can try the FermentCAP app. Nothing here is saved.";
+  bar.textContent = "Example brew with made-up data, so you can try the FermentCAP app. Nothing here is saved or sent.";
+  /* no network at all in the demo */
+  window.fetch = () => Promise.reject(new Error("This is a demo, there is no logger."));
   for (let i = 0; i < 150; i++) {
     await new Promise(r => setTimeout(r, 100));
     const m = document.getElementById("main"), ex = document.getElementById("example");
@@ -1783,6 +1785,56 @@ window.S = S;</script>
   }
   try { document.getElementById("example").click(); } catch (e) {}
   const top = document.querySelector(".app"); if (top) top.insertBefore(bar, top.firstChild);
+  const S = window.S; for (let i = 0; i < 50 && !(S.brew && S.brew.samples && S.brew.samples.length); i++) await new Promise(r => setTimeout(r, 100));
+  const b = S.brew; if (!b || !b.samples || !b.samples.length) return;
+  /* temperature control: made-up plug decisions that follow the example temperature curve */
+  const t0 = b.samples[0].t; let prevA = "idle", n = 0;
+  b.plugcfg = { heat: { type: "shelly", ip: "192.168.1.50" }, cool: { type: "tasmota", ip: "192.168.1.51" } };
+  b.samples.forEach((p, i) => {
+    const d = (p.t - t0) / 86400000, st = d < 7 ? 18 : d < 8 ? 18 + 3 * (d - 7) : 21;
+    const df = p.temp - st; let a = prevA === "idle" ? (df < -0.5 ? "heat" : df > 0.5 ? "cool" : "idle") : (prevA === "heat" ? (df >= 0 ? "idle" : "heat") : (df <= 0 ? "idle" : "cool"));
+    if (d > 4 && d < 6.2 && i % 53 === 0) a = "cool"; else if (d > 4 && d < 6.2 && i % 53 === 8) a = "idle";
+    p.pg = { a, st: +st.toFixed(1), df: +df.toFixed(2), hy: 0.5 };
+    if (a !== prevA) p.pg.codes = [[a === "heat" ? "h" : a === "cool" ? "c" : (prevA === "heat" ? "h" : "c"), a === "idle" ? 1 : 0, 200]];
+    prevA = a;
+  });
+  S.plug = { heatType: "shelly", coolType: "tasmota", tsrc: "probe", bf: "Set temperature read from batch 12", bfBatch: "12", hyst: "0.5", status: "Both plugs answer" };
+  /* serial log in the logger's own format */
+  const L = [], pad = x => String(x).padStart(2, "0"), tm = t => { const d = new Date(t); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()); };
+  b.samples.slice(-40).forEach(p => {
+    const g = p.pg || {}, T = tm(p.t);
+    L.push("[SENS] " + T + "  gyro  limit 5  rearm 50 %  auto off");
+    L.push("[BUB] " + T + "  " + Math.round(p.bpm * 5) + " bubbles in 5 min  BPM " + p.bpm.toFixed(2));
+    L.push("[TEMP] " + T + "  " + p.temp.toFixed(1) + " C  set " + (g.st || 18).toFixed(1) + " C  Temp_difference " + (g.df || 0).toFixed(2) + "  hysteresis 0.5  " + ({ heat: "Heating on", cool: "Cooling on", idle: "Relay waiting" }[g.a || "idle"]));
+    L.push("[BF] " + T + "  batch 12  set temperature " + (g.st || 18).toFixed(1) + " C  ok");
+    L.push("[SEND] " + T + "  Brewfather HTTP 200");
+    L.push("[SUM] " + T + "  " + p.temp.toFixed(1) + " C  SG " + p.sg.toFixed(3) + "  BPM " + p.bpm.toFixed(2) + "  PSI " + p.psi.toFixed(1) + "  set " + (g.st || 18).toFixed(1) + " C " + (g.a || "idle") + "  sent ok");
+  });
+  try { S.raw = L.join("\n"); S.rawTotal = S.raw.length; S.clearTotal = 0; S.conn = "ok"; } catch (e) {}
+  /* settings the app would read from the logger (made up, no real keys) */
+  S.set = { orig: { blop_time_in_min: "5", temp_cf: "c", bubble_color: "yellow", sensitivity: "5", rearm_pct: "50", auto_sens: "off", outlier_filter: "on", serial_detail: "normal", sound_us: "100", TILT: "100", my_polynominal: "1*sg", brewfather: "https://log.brewfather.net/stream?id=EXAMPLE", bf_user: "example-user", bf_key: "example-key", temp_control: "shelly", ip_heating: "192.168.1.50", temp_control1: "tasmota", ip_cooling: "192.168.1.51", hysteresis: "0.5" } };
+  S.set.cur = Object.assign({}, S.set.orig);
+  const u = document.getElementById("setUrl");
+  if (u) new MutationObserver(() => { if (u.textContent !== "http://fermentcap.local") u.textContent = "http://fermentcap.local"; }).observe(u, { childList: true, characterData: true, subtree: true });
+  /* buttons that would talk to a logger or a plug only explain themselves */
+  const say = { setReload: "setInfo", hsClear: "hsRes" };
+  document.addEventListener("click", e => {
+    const el = e.target.closest("#setReload,#setGo,#hTest,#hOn,#hOff,#cTest,#cOn,#cOff,#hsClear"); if (!el) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const m = "Demo only: nothing is sent, there is no logger here.";
+    if (/^[hc]/.test(el.id)) { const r = document.getElementById(el.id[0] + "Res"); r.hidden = false; r.textContent = m; }
+    else if (el.id === "setGo") { document.getElementById("setSumBox").hidden = true; const r = document.getElementById("setRes"); r.hidden = false; r.textContent = m; }
+    else document.getElementById(say[el.id]).textContent = m;
+  }, true);
+  const hi = document.getElementById("hsInfo"); if (hi) hi.textContent = "Demo: no logger, so no history.";
+  window.fillPlugForm();
+  const stt = document.getElementById("status");
+  if (stt) { const fx = () => { if (stt.textContent !== "Example data") stt.textContent = "Example data"; }; new MutationObserver(fx).observe(stt, { childList: true, characterData: true, subtree: true }); fx(); }
+  const info = document.getElementById("setInfo");
+  document.getElementById("t-set").addEventListener("click", () => setTimeout(() => { window.renderSettings(); info.textContent = "Example settings, made up for this demo."; }, 50));
+  document.getElementById("t-serial").addEventListener("click", () => setTimeout(() => window.renderSerial(), 50));
+  document.getElementById("t-plug").addEventListener("click", () => setTimeout(() => window.fillPlugForm(), 50));
+  document.querySelector("#t-brew").click();
 })();
 </script>
 </body>
