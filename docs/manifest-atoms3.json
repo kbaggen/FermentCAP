@@ -6,7 +6,7 @@
     {
       "chipFamily": "ESP32-S3",
       "parts": [
-        { "path": "firmware/FermentCUBE_atoms3_v1.merged.bin", "offset": 0 }
+        { "path": "firmware/FermentCAP_atoms3_v1.merged.bin", "offset": 0 }
       ]
     }
   ]

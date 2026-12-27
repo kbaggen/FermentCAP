@@ -17,7 +17,7 @@ The FermentCAP firmware is closed source, but it is built with the open-source l
 
 ## About the LGPL 2.1 (Arduino core for ESP32)
 
-The Arduino core for ESP32 is under the GNU Lesser General Public License 2.1. It is linked into the firmware. As the LGPL requires, if you want to rebuild the firmware with a modified version of the Arduino core, you can ask for the object files of the FermentCAP firmware by opening an issue at [github.com/kbaggen/FermentCUBE](https://github.com/kbaggen/FermentCUBE/issues). The source code of the Arduino core itself is available at the link above.
+The Arduino core for ESP32 is under the GNU Lesser General Public License 2.1. It is linked into the firmware. As the LGPL requires, if you want to rebuild the firmware with a modified version of the Arduino core, you can ask for the object files of the FermentCAP firmware by opening an issue at [github.com/kbaggen/FermentCAP](https://github.com/kbaggen/FermentCAP/issues). The source code of the Arduino core itself is available at the link above.
 
 ## Licence texts
 

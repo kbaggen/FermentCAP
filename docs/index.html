@@ -7,7 +7,7 @@
 <meta name="description" content="FermentCAP logs bubbles per minute, gravity, temperature and pressure to Brewfather, and controls a WiFi smart plug from your Brewfather fermentation plan.">
 <meta property="og:title" content="FermentCAP – iot hub for Brewfather">
 <meta property="og:description" content="From bubbles to Brewfather: a fermentation logger and temperature controller on M5Stack ATOM boards.">
-<meta property="og:image" content="https://kbaggen.github.io/FermentCUBE/img/fermentcube-logo.png">
+<meta property="og:image" content="https://kbaggen.github.io/FermentCAP/img/fermentcap-logo.png">
 <link rel="icon" href="img/fermentcap-icon.png">
 <script type="module" src="https://unpkg.com/esp-web-tools@10.0.1/dist/web/install-button.js?module"></script>
 <style>
@@ -148,7 +148,7 @@
 
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="img/fermentcube-nav.png" alt="FermentCAP"></a>
+    <a class="brand" href="#top"><img src="img/fermentcap-nav.png" alt="FermentCAP"></a>
     <nav>
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
@@ -160,7 +160,7 @@
       <a href="#plugs">Smart plugs</a>
       <a href="#faq">FAQ</a>
       <a href="support.html">Support</a>
-      <a class="gh" href="https://github.com/kbaggen/FermentCUBE">GitHub</a>
+      <a class="gh" href="https://github.com/kbaggen/FermentCAP">GitHub</a>
     </nav>
   </div>
 </header>
@@ -178,7 +178,7 @@
       <small>Runs on M5Stack ATOM boards (ESP32-S3). Formerly known as FermentCUBE, iBLOPPER and SPINDELMATE.</small>
     </div>
     <div class="media">
-      <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="img/fermentcube-vibration1.gif" alt="FermentCAP on an S-airlock – click to watch the video on YouTube" width="480" height="270"></a>
+      <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="img/fermentcap-vibration1.gif" alt="FermentCAP on an S-airlock – click to watch the video on YouTube" width="480" height="270"></a>
     </div>
   </div>
 </div>
@@ -189,10 +189,10 @@
     <h2>One small cube, your whole fermentation in Brewfather</h2>
     <p class="sub">FermentCAP sends everything to Brewfather as a Custom Stream, so it shows up next to your recipe and batch.</p>
     <div class="grid g3">
-      <div class="card"><div class="icon">🫧</div><h3>Bubbles per minute</h3><p>Counts the airlock activity by vibration with the built-in IMU of the AtomS3R. <a href="https://github.com/kbaggen/FermentCUBE/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">Tips for a good blop</a>. A <a href="sound.html">sound sensor version</a> is also possible.</p></div>
+      <div class="card"><div class="icon">🫧</div><h3>Bubbles per minute</h3><p>Counts the airlock activity by vibration with the built-in IMU of the AtomS3R. <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">Tips for a good blop</a>. A <a href="sound.html">sound sensor version</a> is also possible.</p></div>
       <div class="card"><div class="icon">📈</div><h3>Gravity and temperature</h3><p>Picks up a <b>TILT</b> hydrometer or a <b>RAPT Pill</b> over Bluetooth, or an <b>iSPINDEL</b> over WiFi, and forwards the readings.</p></div>
       <div class="card"><div class="icon">🌡️</div><h3>Wort temperature</h3><p>Reads a waterproof DS18B20 probe, for an exact temperature even without an eHydrometer (TILT, RAPT Pill, iSPINDEL).</p></div>
-      <div class="card"><div class="icon">⏱️</div><h3>Pressure</h3><p>Logs the pressure during fermentation with an analog 0.5–4.5 V pressure sensor. <a href="https://github.com/kbaggen/FermentCUBE/wiki/Pressure-sensor">More on the wiki</a>.</p></div>
+      <div class="card"><div class="icon">⏱️</div><h3>Pressure</h3><p>Logs the pressure during fermentation with an analog 0.5–4.5 V pressure sensor. <a href="https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor">More on the wiki</a>.</p></div>
       <div class="card"><div class="icon">❄️</div><h3>Temperature control</h3><p>Reads the set temperature from your Brewfather fermentation plan and switches a fridge or heater through a Shelly or Tasmota smart plug.</p></div>
       <div class="card"><div class="icon">📱</div><h3>Web interface</h3><p>Live overview and all settings at <code>fermentcap.local</code>, including a serial log, so you never need a USB cable.</p></div>
     </div>
@@ -282,16 +282,16 @@
     <div class="grid g2 boards">
       <div class="card">
         <button type="button" class="zoomable vibzoom" onclick="openVib()" aria-label="Enlarge the vibration version video">
-          <video id="vib-small" src="img/fermentcube-vibration.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
+          <video id="vib-small" src="img/fermentcap-vibration.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
           <span class="zoomhint">⤢ Click to enlarge</span>
         </button>
         <div id="vib-box" class="lightbox" onclick="closeVib(event)" role="dialog" aria-modal="true" aria-label="Vibration version video" hidden>
           <button type="button" class="lb-close" onclick="closeVib(null)" aria-label="Close">×</button>
-          <video id="vib-big" src="img/fermentcube-vibration.mp4" loop muted playsinline preload="none"></video>
+          <video id="vib-big" src="img/fermentcap-vibration.mp4" loop muted playsinline preload="none"></video>
         </div>
         <h3>Vibration version <span class="tag y">AtomS3R LCD</span></h3>
         <p>The built-in IMU feels every bubble through the airlock. The screen shows the bubbles. Also works on the AtomS3 LCD <span class="tag">EOL</span>.</p>
-        <p><a href="#faq-vibration">How to get a good blop</a> &middot; <a href="https://github.com/kbaggen/FermentCUBE/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a></p>
+        <p><a href="#faq-vibration">How to get a good blop</a> &middot; <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a></p>
       </div>
       <div class="card">
         <h3>Prefer sound? <span class="tag">optional</span></h3>
@@ -359,14 +359,14 @@
         <h3>Box with slide-on heads <span class="tag y">AtomS3R LCD</span></h3>
         <p>The AtomS3R stands on its edge: the USB-C cable goes in from below, and the display looks out through a window in the back wall. A vibration head (arm and airlock cap) or a sound head (arm and cap for the sound sensor) slides down onto a dovetail rail on the front. The lid holds the ATOM down, grips the walls with four small bumps and has a tab over the arm, so the head stays in place. Slide the head on first, then the lid.</p>
         <div class="dl">
-          <a class="btn primary" href="stl/fermentcube-atom-edge-box-with-rail.stl" download>Box, one piece</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-lid.stl" download>Lid</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-head-vibration.stl" download>Vibration head</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-head-sound.stl" download>Sound head</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-box-with-rail-body.stl" download>Body</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-box-with-rail-logo-white.stl" download>Logo white</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-box-with-rail-logo-yellow.stl" download>Logo yellow</a>
-          <a class="btn line" href="stl/fermentcube-atom-edge-slide-heads.scad" download>OpenSCAD</a>
+          <a class="btn primary" href="stl/fermentcap-atom-edge-box-with-rail.stl" download>Box, one piece</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-lid.stl" download>Lid</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-head-vibration.stl" download>Vibration head</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-head-sound.stl" download>Sound head</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-box-with-rail-body.stl" download>Body</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-box-with-rail-logo-white.stl" download>Logo white</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-box-with-rail-logo-yellow.stl" download>Logo yellow</a>
+          <a class="btn line" href="stl/fermentcap-atom-edge-slide-heads.scad" download>OpenSCAD</a>
         </div>
       </div>
       <div class="card">
@@ -576,7 +576,7 @@
   <div class="wrap">
     <div class="kicker">FAQ</div>
     <h2>Questions and answers</h2>
-    <p class="sub">The pages from the <a href="https://github.com/kbaggen/FermentCUBE/wiki">wiki</a>, in short. Open a question to read the answer.</p>
+    <p class="sub">The pages from the <a href="https://github.com/kbaggen/FermentCAP/wiki">wiki</a>, in short. Open a question to read the answer.</p>
 
     <details id="faq-vibration">
       <summary>How do I get a good bubble count by vibration?</summary>
@@ -589,7 +589,7 @@
         <li><b>Try your airlocks:</b> not all S-airlocks behave the same, so test until you find the best one.</li>
         <li><b>Follow the blops per minute (BPM)</b> in Brewfather.</li>
       </ul>
-      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCUBE/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a>.</p>
+      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a>.</p>
     </details>
 
     <details>
@@ -610,7 +610,7 @@
       </ul>
       <p><b>Also needed</b>, for either build: a Duotight T-junction and a Duotight CO2 regulator (6.5 mm or 8 mm, to match your tubing), and Teflon tape.</p>
       <p>The assembly is straightforward. Tighten everything securely, and use Teflon tape on the threads to help seal them. On the AtomS3 the pressure sensor goes on pin G2 by default, for example through a Grove connector.</p>
-      <p class="note"><b>Note:</b> on the ATOM S3 the pressure sensor needs a <b>5 V</b> power supply and should not be used with higher than 45 PSI. On the ESP32-S3 DevKitC-1 power it from <b>3.3 V</b> and use factor 16.7, because the 5V pin is not connected to USB on some boards. See the <a href="https://github.com/kbaggen/FermentCUBE/wiki/Pressure-sensor">wiki page</a> for a picture.</p>
+      <p class="note"><b>Note:</b> on the ATOM S3 the pressure sensor needs a <b>5 V</b> power supply and should not be used with higher than 45 PSI. On the ESP32-S3 DevKitC-1 power it from <b>3.3 V</b> and use factor 16.7, because the 5V pin is not connected to USB on some boards. See the <a href="https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor">wiki page</a> for a picture.</p>
     </details>
 
     <details>
@@ -620,7 +620,7 @@
         <li><b>Find the iSPINDEL chip ID.</b> Join the iSPINDEL's own access point and press <i>Information</i>. The number shown as <i>Chip ID</i> must be entered under <i>eHydrometer repeating</i> on your FermentCAP settings page. That tells FermentCAP to look for an iSPINDEL.</li>
         <li><b>Point the iSPINDEL at FermentCAP.</b> In the iSPINDEL setup, use the <i>iSPINDEL AP xxxxx</i> network as its Wi-Fi, with an empty password. It should send by <b>HTTP</b> on port <b>8080</b> and use <b>/</b> as the path. The unit of temperature must be <b>Celsius</b>.</li>
       </ol>
-      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCUBE/wiki/iSPINDEL-support-for-FermentCUBE">wiki page</a>.</p>
+      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCAP/wiki/iSPINDEL-support-for-FermentCUBE">wiki page</a>.</p>
     </details>
 
     <details>
@@ -638,7 +638,7 @@
       <p>These are the same three as above: no correction, an offset of 3 points, and the temperature correction.</p>
       <p><b>Higher precision with your own polynomial.</b> Follow a brew and take gravity (SG) samples with a hydrometer all the way through, compare them with the gravity your eHydrometer reports, and turn the data into a better polynomial (up to 200 characters), for example:</p>
       <pre class="poly">225.59 * sg * sg * sg - 691.88 * sg * sg + 708.17 * sg - 240.88</pre>
-      <p class="note">The wiki page has the picture of the data and a spreadsheet that fits the polynomial: <a href="https://github.com/kbaggen/FermentCUBE/wiki/Using-Polynomial-to-archive-higher-SG-precision">Using a polynomial to get a higher SG precision</a>.</p>
+      <p class="note">The wiki page has the picture of the data and a spreadsheet that fits the polynomial: <a href="https://github.com/kbaggen/FermentCAP/wiki/Using-Polynomial-to-archive-higher-SG-precision">Using a polynomial to get a higher SG precision</a>.</p>
     </details>
 
     <details id="faq-temperature">
@@ -657,25 +657,25 @@
         <li><b>Probe gets hot:</b> unplug it at once and swap data and VCC.</li>
         <li><b>No reading:</b> check that the 4.7 k&Omega; resistor sits between data and VCC, and try another probe.</li>
       </ul>
-      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCUBE/wiki/Temperature-shield">wiki page</a>.</p>
+      <p class="note">More on the <a href="https://github.com/kbaggen/FermentCAP/wiki/Temperature-shield">wiki page</a>.</p>
     </details>
 
-    <p class="note" style="margin-top:20px">Looking for something else? Open the full <a href="https://github.com/kbaggen/FermentCUBE/wiki">wiki</a>.</p>
+    <p class="note" style="margin-top:20px">Looking for something else? Open the full <a href="https://github.com/kbaggen/FermentCAP/wiki">wiki</a>.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
     <div>
-      <img class="logo" src="img/fermentcube-logo.png" alt="FermentCAP">
+      <img class="logo" src="img/fermentcap-logo.png" alt="FermentCAP">
       <p style="margin:10px 0 0">From bubbles to Brewfather.</p>
     </div>
     <div>
-      <a href="https://github.com/kbaggen/FermentCUBE">GitHub</a> ·
-      <a href="https://github.com/kbaggen/FermentCUBE/wiki">Wiki</a> ·
+      <a href="https://github.com/kbaggen/FermentCAP">GitHub</a> ·
+      <a href="https://github.com/kbaggen/FermentCAP/wiki">Wiki</a> ·
       <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo">YouTube</a> ·
       <a href="support.html">Support</a>
-      <p style="margin:8px 0 0;font-size:.85rem;opacity:.8">© 2026 kbaggen · Firmware free for private use · Docs and 3D models <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · No warranty<br><a href="https://github.com/kbaggen/FermentCUBE/blob/main/LICENSE.md">Licence</a> · <a href="https://github.com/kbaggen/FermentCUBE/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
+      <p style="margin:8px 0 0;font-size:.85rem;opacity:.8">© 2026 kbaggen · Firmware free for private use · Docs and 3D models <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · No warranty<br><a href="https://github.com/kbaggen/FermentCAP/blob/main/LICENSE.md">Licence</a> · <a href="https://github.com/kbaggen/FermentCAP/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
     </div>
     <a href="https://www.buymeacoffee.com/kbaggen"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Beer!&emoji=%F0%9F%8D%BA&slug=kbaggen&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a Beer!" height="40"></a>
   </div>

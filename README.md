@@ -1,4 +1,4 @@
-<img src="docs/img/fermentcube-logo.png" width="420" alt="FermentCAP">
+<img src="docs/img/fermentcap-logo.png" width="420" alt="FermentCAP">
 
 # FermentCAP – iot hub for Brewfather <a href="https://www.buymeacoffee.com/kbaggen"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Beer!&emoji=%F0%9F%8D%BA&slug=kbaggen&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a Beer!" height="32"></a>
 
@@ -6,7 +6,7 @@
 
 ### 👉 Homepage, full guide and web installer: **[kbaggen.github.io/FermentCAP](https://kbaggen.github.io/FermentCAP/)**
 
-<a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="fermentcube-vibration1.gif" width="360" align="left" alt="FermentCAP – watch the video on YouTube"></a>
+<a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="fermentcap-vibration1.gif" width="360" align="left" alt="FermentCAP – watch the video on YouTube"></a>
 
 **FermentCAP** is a fermentation activity logger (bubbling rate) that integrates fully with Brewfather. It sends eHydrometer gravity and temperature, bubbles per minute and pressure to Brewfather (Custom Stream).
 
@@ -17,17 +17,17 @@ It runs on ESP32-S3 boards: the M5Stack ATOM S3R LCD, or an ESP32-S3 DevKitC-1 w
 It can log:
 
 * **Gravity and temperature** from a **TILT** hydrometer or a **RAPT Pill** (Bluetooth), or from an **iSPINDEL** (WiFi)
-* **Bubbles per minute (BPM)**, by vibration (an optional [sound sensor version](https://kbaggen.github.io/FermentCUBE/sound.html) is also possible)
+* **Bubbles per minute (BPM)**, by vibration (an optional [sound sensor version](https://kbaggen.github.io/FermentCAP/sound.html) is also possible)
 * **Wort temperature** from a DS18B20 probe (the shield version, with the 4.7 kΩ resistor on board)
-* **Pressure** during fermentation ([wiki](https://github.com/kbaggen/FermentCUBE/wiki/Pressure-sensor))
+* **Pressure** during fermentation ([wiki](https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor))
 
 <br clear="left"/>
 
 ## Quick start
 
-1. **Get the hardware:** an M5Stack ATOM S3R LCD, or an ESP32-S3 DevKitC-1 with an MPU6050, plus the optional sensors. See [Hardware](https://kbaggen.github.io/FermentCUBE/#hardware).
-2. **Install the firmware** straight from your browser (Chrome or Edge) on the [Install](https://kbaggen.github.io/FermentCUBE/#install) page.
-3. **Set it up:** join the logger's WiFi, enter your own WiFi, then open `http://fermentcap.local` and add your Brewfather Custom Stream link and credentials. See [Setup](https://kbaggen.github.io/FermentCUBE/#setup).
+1. **Get the hardware:** an M5Stack ATOM S3R LCD, or an ESP32-S3 DevKitC-1 with an MPU6050, plus the optional sensors. See [Hardware](https://kbaggen.github.io/FermentCAP/#hardware).
+2. **Install the firmware** straight from your browser (Chrome or Edge) on the [Install](https://kbaggen.github.io/FermentCAP/#install) page.
+3. **Set it up:** join the logger's WiFi, enter your own WiFi, then open `http://fermentcap.local` and add your Brewfather Custom Stream link and credentials. See [Setup](https://kbaggen.github.io/FermentCAP/#setup).
 
 ## Supported boards
 
@@ -36,7 +36,7 @@ It can log:
 | M5Stack ATOM S3R LCD | ESP32-S3 | yes | vibration (gyro) |
 | ESP32-S3 DevKitC-1 | ESP32-S3 | none (add an MPU6050) | vibration (MPU6050) |
 
-The optional **sound sensor version** (M5Stack ATOM S3 Lite with an LM393 microphone module) has its own page: [Sound sensor version](https://kbaggen.github.io/FermentCUBE/sound.html).
+The optional **sound sensor version** (M5Stack ATOM S3 Lite with an LM393 microphone module) has its own page: [Sound sensor version](https://kbaggen.github.io/FermentCAP/sound.html).
 
 Older builds (Wemos D1 Mini and ESP32 DevKit V1) can also be installed from the homepage, as legacy.
 
@@ -44,14 +44,14 @@ Older builds (Wemos D1 Mini and ESP32 DevKit V1) can also be installed from the 
 
 Everything else lives on the homepage:
 
-* [How it works](https://kbaggen.github.io/FermentCUBE/#how) and [a real batch in Brewfather](https://share.brewfather.app/rhadnVuxhFxjFZ)
-* [Bubble detection by vibration: tips for a good blop](https://github.com/kbaggen/FermentCUBE/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration) (wiki)
-* [Pins and wiring](https://kbaggen.github.io/FermentCUBE/#hardware), for the ATOM S3R and the ESP32-S3 DevKitC-1
-* [3D-printable boxes](https://kbaggen.github.io/FermentCUBE/#boxes): the box for the ATOM S3R with slide-on vibration and sound heads, and on the [box page](https://kbaggen.github.io/FermentCUBE/boxes.html) the earlier ATOM S3R box and the boxes for the ESP32-S3 DevKitC-1 (also with slide-on heads), with STL and OpenSCAD files
-* [The sound sensor version](https://kbaggen.github.io/FermentCUBE/sound.html): parts, pins, settings, tuning tips and the sound box
-* [The web interface and all settings](https://kbaggen.github.io/FermentCUBE/#gui)
-* [Supported smart plugs](https://kbaggen.github.io/FermentCUBE/#plugs)
-* The [wiki](https://github.com/kbaggen/FermentCUBE/wiki) for pressure sensors, iSPINDEL and smart plugs
+* [How it works](https://kbaggen.github.io/FermentCAP/#how) and [a real batch in Brewfather](https://share.brewfather.app/rhadnVuxhFxjFZ)
+* [Bubble detection by vibration: tips for a good blop](https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration) (wiki)
+* [Pins and wiring](https://kbaggen.github.io/FermentCAP/#hardware), for the ATOM S3R and the ESP32-S3 DevKitC-1
+* [3D-printable boxes](https://kbaggen.github.io/FermentCAP/#boxes): the box for the ATOM S3R with slide-on vibration and sound heads, and on the [box page](https://kbaggen.github.io/FermentCAP/boxes.html) the earlier ATOM S3R box and the boxes for the ESP32-S3 DevKitC-1 (also with slide-on heads), with STL and OpenSCAD files
+* [The sound sensor version](https://kbaggen.github.io/FermentCAP/sound.html): parts, pins, settings, tuning tips and the sound box
+* [The web interface and all settings](https://kbaggen.github.io/FermentCAP/#gui)
+* [Supported smart plugs](https://kbaggen.github.io/FermentCAP/#plugs)
+* The [wiki](https://github.com/kbaggen/FermentCAP/wiki) for pressure sensors, iSPINDEL and smart plugs
 
 ## Repository
 
@@ -61,7 +61,7 @@ Everything else lives on the homepage:
 
 ## Support
 
-FermentCAP is free. If it helps your brewing, you can [buy me a coffee or a beer](https://www.buymeacoffee.com/kbaggen), star the project, or see more ways to help on the [support page](https://kbaggen.github.io/FermentCUBE/support.html).
+FermentCAP is free. If it helps your brewing, you can [buy me a coffee or a beer](https://www.buymeacoffee.com/kbaggen), star the project, or see more ways to help on the [support page](https://kbaggen.github.io/FermentCAP/support.html).
 
 ## Licence
 

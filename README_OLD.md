@@ -3,7 +3,7 @@
 
 *(formerly also known as SPINDELMATE and iBLOPPER)*
 
-<a href="https://www.youtube.com/watch?v=G6xbQDmFyWk"><img src="fermentcube-vibration1.gif" width="360" align="left" alt="FermentCUBE – watch the video on YouTube"></a>
+<a href="https://www.youtube.com/watch?v=G6xbQDmFyWk"><img src="fermentcap-vibration1.gif" width="360" align="left" alt="FermentCUBE – watch the video on YouTube"></a>
 
 **FermentCUBE** is a fermentation activity logger (bubbling rate) that integrates fully with Brewfather. The logger sends its data of eHydrometer gravity and temperature, bubbles/min and possible pressure to Brewfather (Custom Stream).
 
@@ -18,7 +18,7 @@ It can log:
 * **Gravity and temperature** from a **TILT** hydrometer or a **RAPT Pill** (Bluetooth), or from an **iSPINDEL** (WiFi)
 * **Bubbles per minute (BPM)**, by sound or by vibration
 * **Wort temperature** from a DS18B20 probe
-* **Pressure** during fermentation --> https://github.com/kbaggen/FermentCUBE/wiki/Pressure-sensor
+* **Pressure** during fermentation --> https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor
 
 
 <br clear="left"/>

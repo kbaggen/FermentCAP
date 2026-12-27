@@ -23,10 +23,10 @@ module logo2d() { logo2d_white(); logo2d_yellow(); }
 
 
 // =====================================================================================
-// FermentCUBE vibration box for the ESP32-S3 DevKitC-1 (44 pins, two USB-C ports), 28 x 64 mm clone board
+// FermentCAP vibration box for the ESP32-S3 DevKitC-1 (44 pins, two USB-C ports), 28 x 64 mm clone board
 // Built on the ESP32 DevKit V1 box: the board stands upright in a tower, USB end down
 // (the cable comes in through the floor), parts facing the back wall, pins facing the
-// front wall. The arm and airlock cap from the FermentCUBE vibration box carry the
+// front wall. The arm and airlock cap from the FermentCAP vibration box carry the
 // airlock's vibration into the box. A thin light window in the back wall lets the
 // RGB LED blink show through (print in semi-transparent PETG).
 // =====================================================================================
@@ -122,7 +122,7 @@ box_h     = box_wall + board_l + height_extra;   // 67.0: the top of the board s
 pcb_y     = box_wall + pin_space;             // front face of the board, from the outside of the front wall
 arm_lift  = box_h - 39;                       // the arm and airlock cap move up so their tops line up with the top of the box
 
-// ================= arm (from the FermentCUBE vibration box) =================
+// ================= arm (from the FermentCAP vibration box) =================
 boxdepth = 10;
 boxwidth = 22.5;
 wallthickness = 1;
@@ -206,7 +206,7 @@ module tower() {   // box coordinates: front left bottom corner = 0,0,0
 }
 if (part == "all" || part == "box" || part == "assembly") color(BOX_COLOR) translate([-box_w/2, -5, -31]) tower();
 
-// ================= airlock cap (from the FermentCUBE vibration box) =================
+// ================= airlock cap (from the FermentCAP vibration box) =================
 $fn=60;
 cap_tab_r = 4;   // mm, radius of the three round tabs inside the airlock cap
 cap_pin_r = 1.0; // mm, radius of the three thin pins inside the cap (was 0.8)

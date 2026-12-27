@@ -1,4 +1,4 @@
-// FermentCUBE ATOM S3R box, ATOM standing on edge: USB-C down through the floor, display behind a window in the back wall.
+// FermentCAP ATOM S3R box, ATOM standing on edge: USB-C down through the floor, display behind a window in the back wall.
 // Slimmer box (17 mm deep instead of 28), same width and height, same dovetail rail principle and the same two slide-on heads.
 // ===== logo and arm parts from the ATOM vibration box on the homepage (atom_draw = false: only its modules are used) =====
 // FermentCAP logo traced to 2D shapes (embedded below, no extra file needed)

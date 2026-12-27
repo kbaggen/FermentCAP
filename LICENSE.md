@@ -49,4 +49,4 @@ FermentCAP is an independent project and is not affiliated with Brewfather, M5St
 
 ## Contact
 
-For commercial use or other permissions, open an issue at [github.com/kbaggen/FermentCUBE](https://github.com/kbaggen/FermentCUBE/issues).
+For commercial use or other permissions, open an issue at [github.com/kbaggen/FermentCAP](https://github.com/kbaggen/FermentCAP/issues).
