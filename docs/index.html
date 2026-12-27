@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FermentCUBE – iot hub for Brewfather</title>
-<meta name="description" content="FermentCUBE logs bubbles per minute, gravity, temperature and pressure to Brewfather, and controls a WiFi smart plug from your Brewfather fermentation plan.">
-<meta property="og:title" content="FermentCUBE – iot hub for Brewfather">
+<title>FermentCAP – iot hub for Brewfather</title>
+<meta name="description" content="FermentCAP logs bubbles per minute, gravity, temperature and pressure to Brewfather, and controls a WiFi smart plug from your Brewfather fermentation plan.">
+<meta property="og:title" content="FermentCAP – iot hub for Brewfather">
 <meta property="og:description" content="From bubbles to Brewfather: a fermentation logger and temperature controller on M5Stack ATOM boards.">
 <meta property="og:image" content="https://kbaggen.github.io/FermentCUBE/img/fermentcube-logo.png">
 <link rel="icon" href="img/fermentcap-icon.png">
@@ -168,17 +168,17 @@
 <div class="hero" id="top">
   <div class="wrap">
     <div>
-      <div class="kicker" style="margin-top:4px">FermentCUBE · iot hub for Brewfather</div>
+      <div class="kicker" style="margin-top:4px">FermentCAP · iot hub for Brewfather</div>
       <h1>From bubbles <span>to Brewfather</span></h1>
-      <p class="lead">FermentCUBE is a fermentation logger that integrates fully with Brewfather. It counts the bubbles in your airlock, collects gravity and temperature from your eHydrometer (TILT, RAPT Pill, iSPINDEL), and follows your Brewfather fermentation plan by switching a fridge or heater through a WiFi smart plug.</p>
+      <p class="lead">FermentCAP is a fermentation logger that integrates fully with Brewfather. It counts the bubbles in your airlock, collects gravity and temperature from your eHydrometer (TILT, RAPT Pill, iSPINDEL), and follows your Brewfather fermentation plan by switching a fridge or heater through a WiFi smart plug.</p>
       <div class="btns">
-        <a class="btn primary" href="#install">Install FermentCUBE</a>
+        <a class="btn primary" href="#install">Install FermentCAP</a>
         <a class="btn ghost" href="https://www.youtube.com/watch?v=BdpOfiIyhpo">▶ Watch the video</a>
       </div>
-      <small>Runs on M5Stack ATOM boards (ESP32-S3). Formerly also known as SPINDELMATE and iBLOPPER.</small>
+      <small>Runs on M5Stack ATOM boards (ESP32-S3). Formerly known as FermentCUBE, iBLOPPER and SPINDELMATE.</small>
     </div>
     <div class="media">
-      <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="img/fermentcube-vibration1.gif" alt="FermentCUBE on an S-airlock – click to watch the video on YouTube" width="480" height="270"></a>
+      <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="img/fermentcube-vibration1.gif" alt="FermentCAP on an S-airlock – click to watch the video on YouTube" width="480" height="270"></a>
     </div>
   </div>
 </div>
@@ -187,7 +187,7 @@
   <div class="wrap">
     <div class="kicker">What it does</div>
     <h2>One small cube, your whole fermentation in Brewfather</h2>
-    <p class="sub">FermentCUBE sends everything to Brewfather as a Custom Stream, so it shows up next to your recipe and batch.</p>
+    <p class="sub">FermentCAP sends everything to Brewfather as a Custom Stream, so it shows up next to your recipe and batch.</p>
     <div class="grid g3">
       <div class="card"><div class="icon">🫧</div><h3>Bubbles per minute</h3><p>Counts the airlock activity by vibration with the built-in IMU of the AtomS3R. <a href="https://github.com/kbaggen/FermentCUBE/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">Tips for a good blop</a>. A <a href="sound.html">sound sensor version</a> is also possible.</p></div>
       <div class="card"><div class="icon">📈</div><h3>Gravity and temperature</h3><p>Picks up a <b>TILT</b> hydrometer or a <b>RAPT Pill</b> over Bluetooth, or an <b>iSPINDEL</b> over WiFi, and forwards the readings.</p></div>
@@ -206,12 +206,12 @@
     <p class="sub">The logger sits on the airlock, collects its readings over a cycle, and sends them to Brewfather. Back it gets the set temperature, which it holds with your smart plug.</p>
     <div class="flow">
       <div class="step">🫧 Airlock and sensors</div><div class="arr">→</div>
-      <div class="step">FermentCUBE</div><div class="arr">→</div>
+      <div class="step">FermentCAP</div><div class="arr">→</div>
       <div class="step">Brewfather (Custom Stream)</div><div class="arr">→</div>
       <div class="step">Set temperature back</div><div class="arr">→</div>
       <div class="step">WiFi smart plug</div>
     </div>
-    <a href="img/system-overview.png"><img class="shot" src="img/system-overview.png" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/8a03d223-a074-4c13-a04d-948c1d951ee6';this.parentNode.href=this.src" alt="FermentCUBE system overview: hydrometers, boards, wired sensors, Brewfather and smart plugs" loading="lazy"></a>
+    <a href="img/system-overview.png"><img class="shot" src="img/system-overview.png" onerror="this.onerror=null;this.src='https://github.com/user-attachments/assets/8a03d223-a074-4c13-a04d-948c1d951ee6';this.parentNode.href=this.src" alt="FermentCAP system overview: hydrometers, boards, wired sensors, Brewfather and smart plugs" loading="lazy"></a>
   </div>
 </section>
 
@@ -228,7 +228,7 @@
         <video class="shot" style="background:#000;display:block;width:100%;height:auto" src="img/batch44-brewfather-timelapse.mp4" poster="img/batch44-brewfather-timelapse.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
         <span class="zoomhint">⤢ Click to enlarge</span>
       </button>
-      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCUBE.</p>
+      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCAP.</p>
       <div id="tl-box2" class="lightbox" onclick="closeTL(event,'2')" role="dialog" aria-modal="true" aria-label="Batch 44 timelapse" hidden>
         <button type="button" class="lb-close" onclick="closeTL(null,'2')" aria-label="Close">×</button>
         <video id="tl-big2" src="img/batch44-brewfather-timelapse.mp4" poster="img/batch44-brewfather-timelapse.jpg" muted loop playsinline controls preload="none"></video>
@@ -247,7 +247,7 @@
         <video class="shot" style="background:#1e1e1e;display:block;width:100%;height:auto" src="img/batch131-brewfather-timelapse.mp4" poster="img/batch131-brewfather-timelapse.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
         <span class="zoomhint">⤢ Click to enlarge</span>
       </button>
-      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCUBE.</p>
+      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCAP.</p>
       <div id="tl-box" class="lightbox" onclick="closeTL(event,'')" role="dialog" aria-modal="true" aria-label="Batch 131 timelapse" hidden>
         <button type="button" class="lb-close" onclick="closeTL(null,'')" aria-label="Close">×</button>
         <video id="tl-big" src="img/batch131-brewfather-timelapse.mp4" poster="img/batch131-brewfather-timelapse.jpg" muted loop playsinline controls preload="none"></video>
@@ -258,14 +258,14 @@
     <div>
       <div class="kicker">Use case 3: pressure monitoring</div>
       <h2>Monitor the pressure too</h2>
-      <p>FermentCUBE is also a pressure logger. Add a pressure sensor and the pressure in a closed fermenter is logged to Brewfather next to the wort temperature (blue) and the gravity (red) from a RAPT Pill. This is useful when you ferment under pressure with a spunding valve, where you want to see the pressure build up and fall. Here an Irish extra stout is fermented at 20 °C, and the pressure (orange) builds up to about 12 PSI as the yeast gets going and falls again when the beer is cold crashed. The bubble counting can be switched off by setting the Activity sensor to 0. With the detachable arm (the vibration head slides off the box) it becomes a plain pressure and temperature logger. The pressure sensor is built from a few parts, see the FAQ below.</p>
+      <p>FermentCAP is also a pressure logger. Add a pressure sensor and the pressure in a closed fermenter is logged to Brewfather next to the wort temperature (blue) and the gravity (red) from a RAPT Pill. This is useful when you ferment under pressure with a spunding valve, where you want to see the pressure build up and fall. Here an Irish extra stout is fermented at 20 °C, and the pressure (orange) builds up to about 12 PSI as the yeast gets going and falls again when the beer is cold crashed. The bubble counting can be switched off by setting the Activity sensor to 0. With the detachable arm (the vibration head slides off the box) it becomes a plain pressure and temperature logger. The pressure sensor is built from a few parts, see the FAQ below.</p>
     </div>
     <div>
       <button type="button" class="zoomable" onclick="openTL('3')" aria-label="Enlarge the batch 123 timelapse">
         <video class="shot" style="background:#000;display:block;width:100%;height:auto" src="img/batch123-pressure-timelapse.mp4" poster="img/batch123-pressure-timelapse.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
         <span class="zoomhint">⤢ Click to enlarge</span>
       </button>
-      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCUBE.</p>
+      <p class="note" style="margin-top:8px">Graph from Brewfather, logged with FermentCAP.</p>
       <div id="tl-box3" class="lightbox" onclick="closeTL(event,'3')" role="dialog" aria-modal="true" aria-label="Batch 123 timelapse" hidden>
         <button type="button" class="lb-close" onclick="closeTL(null,'3')" aria-label="Close">×</button>
         <video id="tl-big3" src="img/batch123-pressure-timelapse.mp4" poster="img/batch123-pressure-timelapse.jpg" muted loop playsinline controls preload="none"></video>
@@ -295,7 +295,7 @@
       </div>
       <div class="card">
         <h3>Prefer sound? <span class="tag">optional</span></h3>
-        <p>FermentCUBE can also count bubbles by sound, with a small LM393 microphone sensor on an ATOM S3 Lite or an ESP32-S3 DevKitC-1. The same firmware runs both versions.</p>
+        <p>FermentCAP can also count bubbles by sound, with a small LM393 microphone sensor on an ATOM S3 Lite or an ESP32-S3 DevKitC-1. The same firmware runs both versions.</p>
         <p>Parts, pins, settings, tuning tips and the 3D-printed sound box are on their own page.</p>
         <p><a class="btn line" href="sound.html">Sound sensor version</a></p>
       </div>
@@ -352,10 +352,10 @@
   <div class="wrap">
     <div class="kicker">3D-printed boxes</div>
     <h2>Print a box for your logger</h2>
-    <p class="sub">The box for the ATOM S3R LCD: the board stands on its edge with the display behind a window, and a vibration head or a sound head slides onto the front. The FermentCUBE logo is raised 0.6 mm on both sides. The earlier boxes, and the boxes for the ESP32-S3 DevKitC-1, are on the <a href="boxes.html">box page</a>. No printer? A local print service or a maker space can print the STL files for you.</p>
+    <p class="sub">The box for the ATOM S3R LCD: the board stands on its edge with the display behind a window, and a vibration head or a sound head slides onto the front. The FermentCAP logo is raised 0.6 mm on both sides. The earlier boxes, and the boxes for the ESP32-S3 DevKitC-1, are on the <a href="boxes.html">box page</a>. No printer? A local print service or a maker space can print the STL files for you.</p>
     <div class="grid g2">
       <div class="card">
-        <img class="shot" src="img/box-atom-slide.png" alt="The FermentCUBE box for the AtomS3R with the lid and the vibration head on, and the sound head beside it" loading="lazy" style="margin-bottom:14px">
+        <img class="shot" src="img/box-atom-slide.png" alt="The FermentCAP box for the AtomS3R with the lid and the vibration head on, and the sound head beside it" loading="lazy" style="margin-bottom:14px">
         <h3>Box with slide-on heads <span class="tag y">AtomS3R LCD</span></h3>
         <p>The AtomS3R stands on its edge: the USB-C cable goes in from below, and the display looks out through a window in the back wall. A vibration head (arm and airlock cap) or a sound head (arm and cap for the sound sensor) slides down onto a dovetail rail on the front. The lid holds the ATOM down, grips the walls with four small bumps and has a tab over the arm, so the head stays in place. Slide the head on first, then the lid.</p>
         <div class="dl">
@@ -460,7 +460,7 @@
 
     <div style="margin-top:36px">
       <h3>Build it yourself</h3>
-      <p>FermentCUBE is a do-it-yourself project. You buy the board and the sensors yourself, and you print the box yourself. The firmware, the box files and the guides are free here.</p>
+      <p>FermentCAP is a do-it-yourself project. You buy the board and the sensors yourself, and you print the box yourself. The firmware, the box files and the guides are free here.</p>
       <div class="grid g2" style="margin:14px 0">
         <div class="card">
           <h3>You get here</h3>
@@ -502,7 +502,7 @@
         <ol class="steps" style="margin-top:14px; counter-reset: s 3">
           <li>In Brewfather, copy your <b>Custom Stream</b> link and paste it into <i>Brewfather URL</i>.</li>
           <li>For temperature control, add your Brewfather <b>credentials</b>: your user ID and an API key with the <code>batches.read</code> scope.</li>
-          <li>Enter the <b>batch number</b> in the overview. FermentCUBE then follows the fermentation plan of that batch.</li>
+          <li>Enter the <b>batch number</b> in the overview. FermentCAP then follows the fermentation plan of that batch.</li>
         </ol>
       </div>
     </div>
@@ -554,7 +554,7 @@
       </details>
     </div>
     <div>
-      <div class="phone"><div class="scroll" id="phoneScroll"><img src="img/gui-full.jpg" alt="The full FermentCUBE web interface: overview, serial log and settings"></div></div>
+      <div class="phone"><div class="scroll" id="phoneScroll"><img src="img/gui-full.jpg" alt="The full FermentCAP web interface: overview, serial log and settings"></div></div>
       <p class="phone-cap">Scroll inside the phone to see the whole page.</p>
     </div>
   </div>
@@ -564,7 +564,7 @@
   <div class="wrap">
     <div class="kicker">Temperature control</div>
     <h2>Supported smart plugs</h2>
-    <p class="sub">FermentCUBE switches the plugs over HTTP on your local network, so no cloud account is needed. Set the plug's IP address for heating and for cooling.</p>
+    <p class="sub">FermentCAP switches the plugs over HTTP on your local network, so no cloud account is needed. Set the plug's IP address for heating and for cooling.</p>
     <div class="grid g2">
       <div class="card"><h3>Shelly</h3><p>PLUG S · PLUS PLUG US · Shelly 1 · Shelly 1 PM · PRO 1 · PRO 1 PM</p></div>
       <div class="card"><h3>Tasmota</h3><p>Martin Jerry Mini Smart Plug · Athom Tasmota EU Plug V2, and very likely other Tasmota plugs</p></div>
@@ -580,7 +580,7 @@
 
     <details id="faq-vibration">
       <summary>How do I get a good bubble count by vibration?</summary>
-      <p>FermentCUBE feels the CO2 leaving the airlock as a small vibration, a "blop". It uses the built-in MPU6886 gyro of the M5Stack ATOM S3R / S3 LCD, or an MPU6050 added to the ESP32-S3 DevKitC-1. Attach it to your S-airlock and keep other vibrations away from it.</p>
+      <p>FermentCAP feels the CO2 leaving the airlock as a small vibration, a "blop". It uses the built-in MPU6886 gyro of the M5Stack ATOM S3R / S3 LCD, or an MPU6050 added to the ESP32-S3 DevKitC-1. Attach it to your S-airlock and keep other vibrations away from it.</p>
       <ul>
         <li><b>Airtight fermenter:</b> be a "leak hunter". A leak lets the CO2 out without passing the airlock, so the logger never feels it.</li>
         <li><b>Attach it to the S-airlock</b>, for example with the <a href="#boxes">vibration box</a>.</li>
@@ -615,17 +615,17 @@
 
     <details>
       <summary>How do I connect an iSPINDEL?</summary>
-      <p>FermentCUBE makes its own Wi-Fi network called <i>iSPINDEL AP xxxxx</i>, so the iSPINDEL can send its readings straight to it.</p>
+      <p>FermentCAP makes its own Wi-Fi network called <i>iSPINDEL AP xxxxx</i>, so the iSPINDEL can send its readings straight to it.</p>
       <ol>
-        <li><b>Find the iSPINDEL chip ID.</b> Join the iSPINDEL's own access point and press <i>Information</i>. The number shown as <i>Chip ID</i> must be entered under <i>eHydrometer repeating</i> on your FermentCUBE settings page. That tells FermentCUBE to look for an iSPINDEL.</li>
-        <li><b>Point the iSPINDEL at FermentCUBE.</b> In the iSPINDEL setup, use the <i>iSPINDEL AP xxxxx</i> network as its Wi-Fi, with an empty password. It should send by <b>HTTP</b> on port <b>8080</b> and use <b>/</b> as the path. The unit of temperature must be <b>Celsius</b>.</li>
+        <li><b>Find the iSPINDEL chip ID.</b> Join the iSPINDEL's own access point and press <i>Information</i>. The number shown as <i>Chip ID</i> must be entered under <i>eHydrometer repeating</i> on your FermentCAP settings page. That tells FermentCAP to look for an iSPINDEL.</li>
+        <li><b>Point the iSPINDEL at FermentCAP.</b> In the iSPINDEL setup, use the <i>iSPINDEL AP xxxxx</i> network as its Wi-Fi, with an empty password. It should send by <b>HTTP</b> on port <b>8080</b> and use <b>/</b> as the path. The unit of temperature must be <b>Celsius</b>.</li>
       </ol>
       <p class="note">More on the <a href="https://github.com/kbaggen/FermentCUBE/wiki/iSPINDEL-support-for-FermentCUBE">wiki page</a>.</p>
     </details>
 
     <details>
       <summary>How do I correct the gravity with a polynomial?</summary>
-      <p>You can adjust the gravity (SG) from an iSPINDEL, TILT or RAPT Pill with a polynomial. Enter it under <i>eHydrometer repeating</i> on the FermentCUBE settings page.</p>
+      <p>You can adjust the gravity (SG) from an iSPINDEL, TILT or RAPT Pill with a polynomial. Enter it under <i>eHydrometer repeating</i> on the FermentCAP settings page.</p>
       <p><b>A basic offset.</b> To add 3 points to the gravity, use:</p>
       <pre class="poly">1*sg+0.003</pre>
       <p><b>Correcting for temperature during a cold crash.</b> If your eHydrometer is affected by temperature when you cold crash, you can add a temperature correction:</p>

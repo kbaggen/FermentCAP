@@ -1,14 +1,14 @@
 <img src="docs/img/fermentcube-logo.png" width="420" alt="FermentCAP">
 
-# FermentCUBE – iot hub for Brewfather <a href="https://www.buymeacoffee.com/kbaggen"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Beer!&emoji=%F0%9F%8D%BA&slug=kbaggen&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a Beer!" height="32"></a>
+# FermentCAP – iot hub for Brewfather <a href="https://www.buymeacoffee.com/kbaggen"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Beer!&emoji=%F0%9F%8D%BA&slug=kbaggen&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a Beer!" height="32"></a>
 
-*(formerly also known as SPINDELMATE and iBLOPPER)*
+*(formerly known as FermentCUBE, iBLOPPER and SPINDELMATE)*
 
 ### 👉 Homepage, full guide and web installer: **[kbaggen.github.io/FermentCUBE](https://kbaggen.github.io/FermentCUBE/)**
 
-<a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="fermentcube-vibration1.gif" width="360" align="left" alt="FermentCUBE – watch the video on YouTube"></a>
+<a href="https://www.youtube.com/watch?v=BdpOfiIyhpo"><img src="fermentcube-vibration1.gif" width="360" align="left" alt="FermentCAP – watch the video on YouTube"></a>
 
-**FermentCUBE** is a fermentation activity logger (bubbling rate) that integrates fully with Brewfather. It sends eHydrometer gravity and temperature, bubbles per minute and pressure to Brewfather (Custom Stream).
+**FermentCAP** is a fermentation activity logger (bubbling rate) that integrates fully with Brewfather. It sends eHydrometer gravity and temperature, bubbles per minute and pressure to Brewfather (Custom Stream).
 
 For temperature control, it reads the set temperature from Brewfather and follows your fermentation plan. It switches a fridge or heater through a Shelly or Tasmota smart plug, over HTTP on your local network.
 
@@ -61,7 +61,7 @@ Everything else lives on the homepage:
 
 ## Support
 
-FermentCUBE is free. If it helps your brewing, you can [buy me a coffee or a beer](https://www.buymeacoffee.com/kbaggen), star the project, or see more ways to help on the [support page](https://kbaggen.github.io/FermentCUBE/support.html).
+FermentCAP is free. If it helps your brewing, you can [buy me a coffee or a beer](https://www.buymeacoffee.com/kbaggen), star the project, or see more ways to help on the [support page](https://kbaggen.github.io/FermentCUBE/support.html).
 
 ## Licence
 
