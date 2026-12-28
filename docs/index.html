@@ -504,19 +504,6 @@
         <li><b>Serial log and all settings</b> in the same app, so you never need a USB cable.</li>
         <li>The Mac version of the same app can keep your brews in a folder on the computer and follow several loggers.</li>
       </ul>
-      <h3 id="mac-app">The app for your Mac</h3>
-      <p>The same brew log as an app on your Mac. It follows <b>several loggers at once</b> and keeps every brew in a folder on your computer, <code>Documents/FermentCUBE</code>.</p>
-      <p>
-        <a class="btn primary" href="https://github.com/kbaggen/FermentCAP/releases/download/app-v1.0.0/FermentCAP-1.0.0-arm64.dmg">Download for Apple Silicon (M1 and newer)</a>
-        <a class="btn" href="https://github.com/kbaggen/FermentCAP/releases/download/app-v1.0.0/FermentCAP-1.0.0.dmg">Download for Intel Macs</a>
-      </p>
-      <ol>
-        <li>Open the downloaded file and drag FermentCAP to Applications.</li>
-        <li>The app is not signed by Apple. The first time, <b>right-click</b> FermentCAP, choose <b>Open</b>, then <b>Open</b> again.</li>
-        <li>When macOS asks for the local network, choose <b>Allow</b>, or the app cannot reach your logger. You can change it later in System Settings, Privacy &amp; Security, Local Network.</li>
-        <li>Press <b>Add/edit loggers</b>, enter the address of your logger (for example <code>fermentcap.local</code>, without <code>http://</code>), its web user name and password, and press Connect.</li>
-      </ol>
-      <p class="phone-cap">The Intel version is not tested yet. A Windows version is not ready.</p>
       <h3>Try it with an example brew</h3>
       <p>This is the real app page with made-up data, so you can look around. Nothing is saved.</p>
       <div style="border:1px solid #d9cfc0;border-radius:12px;overflow:hidden;margin:12px 0 18px;background:#f5f0e8"><iframe src="app-demo.html" title="FermentCAP app with an example brew" loading="lazy" style="width:100%;height:760px;border:0;display:block"></iframe></div>
@@ -565,6 +552,27 @@
         <summary>How a cycle works</summary>
         <p>Each cycle runs for <i>Time to run</i> minutes. After that the logger scans for your TILT or RAPT Pill for ten times the cycle in seconds plus 10 seconds (5 min → 60 s), then sends to Brewfather. A TILT sends every 10 seconds; a RAPT Pill can be set to send every minute. As soon as an iSPINDEL is seen, Bluetooth scanning stops. Point the iSPINDEL at the logger's access point (<code>192.168.4.1</code>, port <b>8080</b>, path <b>/</b>, HTTP, Celsius) and enter its chip ID. More on the <a href="https://github.com/kbaggen/SPINDELMATE/wiki/iSPINDEL-support-for-SPINDELMATE">iSPINDEL wiki page</a>.</p>
       </details>
+    </div>
+  </div>
+</section>
+
+<section id="macapp" class="alt">
+  <div class="wrap" style="max-width:860px">
+    <div>
+      <div class="kicker">Download</div>
+      <h2>The app for your Mac</h2>
+      <p>The same brew log as an app on your Mac. It follows <b>several loggers at once</b> and keeps every brew in a folder on your computer, <code>Documents/FermentCUBE</code>.</p>
+      <p>
+        <a class="btn primary" href="https://github.com/kbaggen/FermentCAP/releases/download/app-v1.0.0/FermentCAP-1.0.0-arm64.dmg">Download for Apple Silicon (M1 and newer)</a>
+        <a class="btn" href="https://github.com/kbaggen/FermentCAP/releases/download/app-v1.0.0/FermentCAP-1.0.0.dmg">Download for Intel Macs</a>
+      </p>
+      <ol>
+        <li>Open the downloaded file and drag FermentCAP to Applications.</li>
+        <li>The app is not signed by Apple. The first time, <b>right-click</b> FermentCAP, choose <b>Open</b>, then <b>Open</b> again.</li>
+        <li>When macOS asks for the local network, choose <b>Allow</b>, or the app cannot reach your logger. You can change it later in System Settings, Privacy &amp; Security, Local Network.</li>
+        <li>Press <b>Add/edit loggers</b>, enter the address of your logger (for example <code>fermentcap.local</code>, without <code>http://</code>), its web user name and password, and press Connect.</li>
+      </ol>
+      <p class="phone-cap">The Intel version is not tested yet. A Windows version is not ready.</p>
     </div>
   </div>
 </section>
