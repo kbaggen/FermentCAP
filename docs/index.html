@@ -312,30 +312,9 @@
           <li>Optional: a <a href="#boxes">3D-printable box</a></li>
           <li>Optional, for temperature control: a <b>Shelly</b> or <b>Tasmota</b> WiFi smart plug</li>
         </ul>
-        <h3 style="margin-top:24px">Supported boards</h3>
-        <div class="tablewrap"><table>
-          <tr><th>Board</th><th>Chip</th><th>Built-in IMU</th><th>Bubbles by</th></tr>
-          <tr><td>M5Stack ATOM S3R LCD</td><td>ESP32-S3</td><td>yes</td><td>vibration</td></tr>
-          <tr><td>ESP32-S3 DevKitC-1 (other)</td><td>ESP32-S3</td><td>none (add an MPU6050)</td><td>vibration</td></tr>
-          <tr><td>M5Stack Sticks (S3 based)</td><td>ESP32-S3</td><td>yes</td><td>expected to work, needs its own pin mapping</td></tr>
-        </table></div>
-        <p class="note" style="margin-top:14px">Older builds (Wemos D1 Mini and ESP32 DevKit V1) can still be installed from the <a href="#install">Install</a> section, but are legacy and not supported in the longer run.</p>
-        <p class="note" style="margin-top:10px">The optional sound version (ATOM S3 Lite) has <a href="sound.html">its own page</a>.</p>
       </div>
     </div>
 
-    <h3 style="margin-top:40px">Pins</h3>
-    <p class="sub" style="margin-bottom:14px">Wire the sensors as below. All pins can be changed on the settings page, and each sensor can be set to <i>Not used</i>.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Function</th><th>ATOM S3R / S3 LCD</th><th>ESP32-S3 DevKitC-1</th></tr>
-      <tr><td>Bubbles by</td><td>Built-in IMU (vibration)</td><td>MPU6050 gyro (vibration)</td></tr>
-      <tr><td>MPU6050 gyro</td><td>Not needed</td><td>SDA <b>G18</b>, SCL <b>G17</b>, GND <b>G16</b>, VCC <b>G15</b></td></tr>
-      <tr><td>Pressure sensor (analog)</td><td><b>G2</b></td><td><b>G1</b> (straight to the pin, no divider)</td></tr>
-      <tr><td>Temp probe data</td><td><b>G1</b></td><td><b>G14</b> (4.7 k&Omega; to 3V3)</td></tr>
-      <tr><td>Probe GND (for temp)</td><td>The port's <b>GND</b> pin</td><td>The board's <b>GND</b> pin</td></tr>
-      <tr><td>Probe power, VCC (for temp)</td><td>The port's <b>5V</b> pin</td><td>The board's <b>3V3</b> pin</td></tr>
-      <tr><td>Bubble indicator</td><td>LCD circle</td><td>RGB LED</td></tr>
-    </table></div>
     <details>
       <summary>Wiring notes</summary>
       <ul>
