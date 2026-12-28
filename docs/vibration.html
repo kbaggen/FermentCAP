@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How do I get a good bubble count by vibration? – FermentCAP</title>
+<meta name="description" content="Get clean bubble counts from the FermentCAP vibration sensor: the set-up, the settings, the doubles check and the proposal for the next brew.">
+<meta property="og:title" content="How do I get a good bubble count by vibration? – FermentCAP">
+<meta property="og:description" content="From bubbles to Brewfather: a fermentation logger and temperature controller on M5Stack ATOM boards.">
+<meta property="og:image" content="https://kbaggen.github.io/FermentCAP/img/fermentcap-logo.png">
+<link rel="icon" href="img/fermentcap-icon.png">
+<style>
+  :root {
+    --yellow: #F5B800; --ink: #13201C; --text: #1f2a27; --muted: #5d6b66; --bg: #ffffff; --soft: #f5f6f4;
+    --line: #e2e6e3; --card: #ffffff; --link: #0f6b5c; --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --text: #e9ecea; --muted: #a3aea9; --bg: #121715; --soft: #1a201e; --line: #2c3532; --card: #1a201e; --link: #7fd3c2; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: var(--link); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  code { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+
+  /* top bar */
+  .bar { position: sticky; top: 0; z-index: 10; background: #0b0f0e; color: #fff; border-bottom: 3px solid var(--yellow); }
+  .bar .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .bar .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+  .bar .brand img { height: 39px; width: auto; }
+  .bar nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .bar nav a { color: #e8ece9; text-decoration: none; font-size: .9rem; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+  .bar nav a:hover { background: #1f2826; }
+  .bar nav a.gh { background: var(--yellow); color: #111; font-weight: 700; }
+
+  /* hero */
+  .hero { background: #0b0f0e; color: #fff; padding: 56px 0 64px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; }
+  .hero h1 { margin: 10px 0 12px; font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.08; letter-spacing: -.02em; }
+  .hero h1 span { color: var(--yellow); }
+  .hero p.lead { color: #c9d1ce; font-size: 1.12rem; margin: 0 0 26px; }
+  .hero .logo { width: min(420px, 100%); }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; font-weight: 700; text-decoration: none; border: 2px solid var(--yellow); }
+  .btn.primary { background: var(--yellow); color: #111; }
+  .btn.ghost { color: #fff; }
+  .hero .media { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); background: #000; }
+  .hero .media .play { position: absolute; right: 12px; bottom: 12px; background: var(--yellow); color: #111; font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 999px; text-decoration: none; }
+  .hero small { display: block; color: #8d9894; margin-top: 18px; font-size: .85rem; }
+
+  section { padding: 72px 0; border-bottom: 1px solid var(--line); }
+  section.alt { background: var(--soft); }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 8px; letter-spacing: -.015em; }
+  h2 + .sub { color: var(--muted); margin: 0 0 32px; max-width: 720px; }
+  h3 { margin: 0 0 6px; font-size: 1.12rem; }
+  .kicker { color: var(--yellow); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
+
+  .grid { display: grid; gap: 18px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card p { margin: 0; color: var(--muted); }
+  .icon { width: 44px; height: 44px; border-radius: 12px; background: var(--yellow); color: #111; display: grid; place-items: center; font-size: 1.35rem; margin-bottom: 12px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .swap { position: relative; aspect-ratio: 5 / 4; background: #f8f8f8; }
+  .swap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: swapfade 10s ease-in-out infinite; }
+  .swap img + img { animation-delay: -5s; }
+  @keyframes swapfade { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .swap img { animation: none; } .swap img + img { display: none; } }
+  .shot { border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; background: #fff; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 26px; }
+  .flow .step { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+  .flow .arr { color: var(--yellow); font-weight: 900; font-size: 1.3rem; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; background: var(--card); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 700; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 18px 48px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); color: #111; font-weight: 800; display: grid; place-items: center; }
+  .ver { margin:6px 0 0; color: var(--muted); font-size: .85rem; }
+  .note { border-left: 4px solid var(--yellow); background: var(--soft); padding: 12px 16px; border-radius: 0 10px 10px 0; color: var(--muted); font-size: .95rem; }
+
+  .phone { width: 300px; max-width: 100%; height: 560px; margin: 0 auto; border: 10px solid #111; border-radius: 36px; overflow: hidden; background: #000; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
+  .phone .scroll { height: 100%; overflow-y: auto; scrollbar-width: none; }
+  .phone .scroll::-webkit-scrollbar { display: none; }
+  .phone img { width: 100%; }
+  .phone-cap { text-align: center; color: var(--muted); font-size: .88rem; margin-top: 10px; }
+
+  .boards .card video { height: 150px; width: 100%; object-fit: contain; margin-bottom: 12px; border-radius: 6px; background: #1a1a1a; }
+  .boards .card img { height: 150px; width: 100%; object-fit: contain; margin-bottom: 12px; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+  .tag.y { background: var(--yellow); color: #111; border-color: var(--yellow); }
+
+  details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--card); margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; }
+  details img { margin-top: 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  esp-web-install-button { display: inline-block; margin-top: 12px; }
+  .dl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .dl .btn { padding: 8px 14px; font-size: .88rem; }
+  .btn.line { color: var(--text); background: transparent; }
+
+  .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+  .video iframe, .video a.poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video a.poster { display: grid; place-items: center; background: #000 center / contain no-repeat; }
+  .video a.poster span { background: var(--yellow); color: #111; font-weight: 800; padding: 14px 22px; border-radius: 999px; }
+
+  footer { background: #0b0f0e; color: #c9d1ce; padding: 44px 0; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+  footer a { color: var(--yellow); }
+  footer img.logo { height: 44px; width: auto; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .split, .g2 { grid-template-columns: 1fr; }
+    .g3 { grid-template-columns: 1fr 1fr; }
+    .bar nav a:not(.gh) { display: none; }
+  }
+  @media (max-width: 560px) { .g3 { grid-template-columns: 1fr; } }
+
+  .zoomable { all: unset; display: block; position: relative; cursor: zoom-in; border-radius: var(--radius); }
+  .zoomable:focus-visible { outline: 3px solid #f4b400; outline-offset: 3px; }
+  .zoomhint { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 999px; pointer-events: none; opacity: .85; transition: opacity .2s; }
+  .zoomable:hover .zoomhint { opacity: 1; }
+  .lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; padding: 3vmin; cursor: zoom-out; }
+  .lightbox[hidden] { display: none; }
+  .lightbox video { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 10px; cursor: default; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  .lb-close { position: absolute; top: 12px; right: 16px; background: none; border: 0; color: #fff; font-size: 38px; line-height: 1; cursor: pointer; }
+  details.warn { border: 1px solid var(--yellow); border-left-width: 4px; background: var(--soft); margin: 12px 0 0; padding: 10px 14px; font-size: .95rem; }
+  details.warn summary { color: var(--text); }
+  details.warn p { margin: 8px 0 2px; color: var(--muted); }
+</style>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/fermentcap-nav.png" alt="FermentCAP"></a>
+    <nav>
+      <a href="./">Home</a>
+      <a href="#setup">Set-up</a>
+      <a href="#settings">Settings</a>
+      <a href="#doubles">Doubles</a>
+      <a href="#gravity">Gravity</a>
+      <a href="#fix">If it fails</a>
+      <a href="./#install">Install</a>
+      <a class="gh" href="https://github.com/kbaggen/FermentCAP">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<section id="top">
+  <div class="wrap">
+    <div class="kicker">Vibration counting</div>
+    <h2>How do I get a good bubble count by vibration?</h2>
+    <p class="sub">FermentCAP counts the CO2 bubbles ("blops") by vibration. The gyroscope is the built-in MPU6886 in the M5Stack AtomS3 LCD version, or an added MPU6050 on the ESP32-S3 DevKitC-1. Every bubble that rises in the S-airlock gives a tiny knock, the logger counts the knocks, and you follow the bubbles per minute (BPM) in the FermentCAP app and at Brewfather. Here is how to get clean counts, with the most important things first.</p>
+    <p><a class="btn line" href="./">Back to the main page</a></p>
+  </div>
+</section>
+
+<section id="setup" class="alt">
+  <div class="wrap">
+    <div class="kicker">1. The set-up</div>
+    <h2>This is 80 % of a good count</h2>
+    <ul>
+      <li><b>Use an airtight fermenter.</b> Be a "Leak Hunter": CO2 that leaves by a leak is not counted. Check the lid, the gasket, the tap and the grommet of the airlock.</li>
+      <li><b>Use an S-airlock</b> and attach the FermentCAP firmly to it, not loose.</li>
+      <li><b>Same water level every time.</b> Use about 5 mL of water in the S-airlock (5–7 mL, up to the mark). The water level changes how the pressure equalises, and so how big and clean each "blop" is. Write the amount down.</li>
+      <li><b>Isolate it from other vibrations.</b> Put the fermenter on a firm, quiet place, away from the fridge compressor, a fan, a washing machine or a door that slams. Soft material under the fermenter helps. Cables are stiff and carry vibrations: let them hang loose, or fix them away from the logger and the airlock.</li>
+      <li><b>Not all S-airlocks behave the same.</b> Try yours until you find the one that gives the best "blop", then keep using it with the same water level.</li>
+      <li><b>The filling matters.</b> The headspace (how much of the fermenter is empty) changes the bubbling, so the same recipe in 15 % and in 30 % headspace will not give the same count. Try to fill the same way each time.</li>
+    </ul>
+    <p class="note">Write the fermenter, lid, airlock type, water level and amount in <b>Edit this equipment</b> in the FermentCAP app, so you can see later exactly what you used.</p>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="wrap">
+    <div class="kicker">2. The settings</div>
+    <h2>The settings that matter</h2>
+    <p>You find them in the settings of the logger (in the app: Settings, Bubble counting).</p>
+    <div class="tablewrap"><table>
+      <tr><th>Setting</th><th>What it does</th><th>Start with</th></tr>
+      <tr><td><b>Activity sensor</b> (sensitivity)</td><td>The limit for the vibration. A <b>lower</b> value counts <b>more</b> bubbles, a <b>higher</b> value fewer.</td><td>AtomS3: 3 to 6. ESP32-S3 DevKit: 6 to 10.</td></tr>
+      <tr><td><b>Re-arm level, % of limit</b></td><td>After a bubble, the signal must fall below this share of the limit before the next bubble counts. Stops one ringing bubble from being counted twice.</td><td>60 to 95 (0 is off). Lower gives fewer repeats, but a shaky signal can then miss bubbles.</td></tr>
+      <tr><td><b>Automatic sensitivity</b></td><td>The logger moves the limit a little up when it sees bubbles counted twice, and down when it does not, never more than 20 % from your typed value.</td><td>On, if you do not want to tune by hand. Off, if you want your typed value used as it is.</td></tr>
+      <tr><td><b>Outlier filter</b></td><td>A sudden jump in BPM is treated as a false reading and the previous value is sent.</td><td>On. Turn it off to see the raw values.</td></tr>
+      <tr><td><b>Time to run, minutes</b></td><td>How long each count runs before a reading is sent.</td><td>Shorter gives more points on the graph, longer gives steadier numbers.</td></tr>
+    </table></div>
+    <p style="margin-top:10px">Sensitivity 1000 switches to the <a href="sound.html">sound sensor</a>, and 0 switches bubble counting off.</p>
+    <h3 style="margin-top:24px">Find your sensitivity in 10 minutes</h3>
+    <ol class="steps">
+      <li>Start with the values above.</li>
+      <li>Watch the live bubbles for some minutes while the fermentation is active, and compare with what you see in the airlock.</li>
+      <li>Too many counts, also when nothing bubbles? Raise the value a little (for example from 4 to 5). Real bubbles missed? Lower it a little.</li>
+      <li>Change one setting at a time, and give it a few cycles before you judge it.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="doubles" class="alt">
+  <div class="wrap">
+    <div class="kicker">3. Check the count</div>
+    <h2>"Doubles": is the count clean?</h2>
+    <p>A bubble that is counted twice (one bubble, ringing) is called a <b>double</b>. Since firmware 1.5b the logger notes how many counted bubbles come very close after each other, and the app removes the doubles you would get by pure chance (two real bubbles very close together happens when it bubbles fast). What is left is the <b>excess doubles</b>, in per cent of all counted bubbles.</p>
+    <ul>
+      <li><b>Under about 5 %:</b> the count is clean. Keep your settings.</li>
+      <li><b>Over 5 %:</b> some bubbles are counted twice. Raise the sensitivity limit a little, or raise the re-arm level.</li>
+    </ul>
+    <p>You find it in the app on the Brew tab, under <b>Equipment and earlier brews</b>, in the table <b>Sensitivity used and proposal</b>. For each brew it shows the limit, the re-arm level, whether automatic sensitivity was on (a star * means you changed the settings during that brew, so its counts are not all comparable), the excess doubles, and a <b>proposal</b> for the next brew.</p>
+    <p>If automatic sensitivity was on, the proposal follows where the automatic limit settled (for example "about 6 % above your typed value"). If it sat at its upper end (+20 %) most of the time, the proposal is your value + 20 %. If it was off, the proposal is based on the excess doubles. The app needs at least 300 counted bubbles before it gives a proposal. After a few brews you also get an <b>average proposal for sensitivity</b> over the brews you tick: use it as a starting point, not as a law.</p>
+    <p class="note"><b>Only for exactly the same equipment.</b> Use the proposals only with the same fermenter and lid, the same type of airlock with the same amount of water in it, the same filling (the same headspace) and the logger fitted the same way. A different airlock, water level or headspace changes the bubbling rate and how many doubles you get.</p>
+  </div>
+</section>
+
+<section id="gravity">
+  <div class="wrap">
+    <div class="kicker">4. Optional</div>
+    <h2>From bubbles to gravity</h2>
+    <p>When the count is clean, the bubbles can also give you a second gravity curve, also without a hydrometer:</p>
+    <p><code>gravity = start OG - polynomial x (sum of bubbles per litre) / 1000</code></p>
+    <ul>
+      <li>Enter the start OG and the amount in litres under <b>Brew</b>, tick <b>Calculate a second gravity from the bubble counts</b> and type the polynomial (for example 0.0075).</li>
+      <li><b>Headspace and material change the polynomial.</b> The app gives a first suggestion from the fermenter size, the material (plastic or metal) and the amount of wort. It is a suggestion only. The more brews you finish in the same equipment, the better the app can fit your own polynomial (it also looks at the headspace of each brew once you have at least 3 brews with different filling).</li>
+      <li><b>Midterm hydrometer check:</b> take a normal hydrometer reading while the brew runs and enter it in the app. The app uses it to correct the polynomial for this brew.</li>
+      <li>The gravity from bubbles is a way to follow the fermentation and see when it is done. It does not replace a real measurement at the end.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="fix" class="alt">
+  <div class="wrap">
+    <div class="kicker">5. Troubleshooting</div>
+    <h2>If it does not work</h2>
+    <ul>
+      <li><b>BPM jumps all the time:</b> find the vibration (fridge, fan, cable, loose logger) and fix that before you touch the sensitivity.</li>
+      <li><b>No bubbles counted, but you see them:</b> lower the sensitivity value, and check that the logger sits firmly on the airlock.</li>
+      <li><b>Too many counted:</b> raise the sensitivity value and look at the doubles table.</li>
+      <li><b>The count is much lower than last brew:</b> did the water level, the airlock, the lid or the headspace change? Check <b>Edit this equipment</b>.</li>
+      <li><b>Bubbles after the fermentation seems done:</b> often CO2 leaving the beer when the temperature changes. Look at the gravity too, not only at the BPM.</li>
+      <li><b>Want to look deeper?</b> Set <b>Serial output detail</b> (Settings, General) to Full to see each bubble and the <code>[DBL]</code> line with the doubles per cycle in a serial monitor.</li>
+    </ul>
+    <h3 style="margin-top:24px">Short version</h3>
+    <ol class="steps">
+      <li>Airtight fermenter: find the leaks.</li>
+      <li>S-airlock with the same, small amount of water every time.</li>
+      <li>Quiet, stable place, no stiff cables on the logger.</li>
+      <li>Start with sensitivity 3 to 6 (AtomS3) or 6 to 10 (DevKit), re-arm 60 to 95.</li>
+      <li>Check the excess doubles in the app after the brew. Over 5 %: raise the limit. Use the proposal for the next brew, with exactly the same equipment.</li>
+      <li>Write down your equipment, so you can repeat a good result.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img class="logo" src="img/fermentcap-logo.png" alt="FermentCAP">
+      <p style="margin:10px 0 0">From bubbles to Brewfather.</p>
+    </div>
+    <div>
+      <a href="https://github.com/kbaggen/FermentCAP">GitHub</a> ·
+      <a href="https://github.com/kbaggen/FermentCAP/wiki">Wiki</a> ·
+      <a href="https://www.youtube.com/watch?v=BdpOfiIyhpo">YouTube</a> ·
+      <a href="support.html">Support</a>
+      <p style="margin:8px 0 0;font-size:.85rem;opacity:.8">© 2026 kbaggen · Firmware free for private use · Docs and 3D models <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · No warranty<br><a href="https://github.com/kbaggen/FermentCAP/blob/main/LICENSE.md">Licence</a> · <a href="https://github.com/kbaggen/FermentCAP/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
+    </div>
+    <a href="https://www.buymeacoffee.com/kbaggen"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20Beer!&emoji=%F0%9F%8D%BA&slug=kbaggen&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a Beer!" height="40"></a>
+  </div>
+</footer>
+</body>
+</html>
