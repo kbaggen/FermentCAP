@@ -1,6 +1,6 @@
 {
   "name": "FermentCAP for ESP32-S3 DevKit",
-  "version": "1.2 (built 25 Dec 2026, 22:51)",
+  "version": "1.5b (built 28 Dec 2026, 17:43)",
   "new_install_prompt_erase": true,
   "builds": [
     {
