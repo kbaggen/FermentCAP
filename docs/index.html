@@ -282,12 +282,12 @@
     <div class="grid g2 boards">
       <div class="card">
         <button type="button" class="zoomable vibzoom" onclick="openVib()" aria-label="Enlarge the vibration version video">
-          <video id="vib-small" src="img/fermentcap-vibration.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
+          <video id="vib-small" src="img/fermentcap-vibration.mp4?v=3" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
           <span class="zoomhint">⤢ Click to enlarge</span>
         </button>
         <div id="vib-box" class="lightbox" onclick="closeVib(event)" role="dialog" aria-modal="true" aria-label="Vibration version video" hidden>
           <button type="button" class="lb-close" onclick="closeVib(null)" aria-label="Close">×</button>
-          <video id="vib-big" src="img/fermentcap-vibration.mp4" loop muted playsinline preload="none"></video>
+          <video id="vib-big" src="img/fermentcap-vibration.mp4?v=3" loop muted playsinline preload="none"></video>
         </div>
         <h3>Vibration version <span class="tag y">AtomS3R LCD</span></h3>
         <p>The built-in IMU feels every bubble through the airlock. The screen shows the bubbles. Also works on the AtomS3 LCD <span class="tag">EOL</span>.</p>
