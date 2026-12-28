@@ -1,0 +1,21 @@
+name: Build the FermentCAP app
+# Builds the Windows installer (and the Mac dmgs) of the app in the folder app/.
+# Start it by hand: Actions > Build the FermentCAP app > Run workflow. The files appear under "Artifacts" on the run page.
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FermentCAP-windows
+          path: |
+            app/dist/*.exe

@@ -1,0 +1,72 @@
+{
+  "name": "fermentcap-app",
+  "productName": "FermentCAP",
+  "version": "1.0.0",
+  "description": "FermentCAP Brew Log: follow several FermentCAP loggers, keep your brews in a folder, and send gravity and set temperature to Brewfather.",
+  "author": "kbaggen",
+  "license": "SEE LICENSE IN ../LICENSE.md",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/exec.test.js",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.kbaggen.fermentcap",
+    "productName": "FermentCAP",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "lib/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": null,
+      "extendInfo": {
+        "NSDocumentsFolderUsageDescription": "FermentCAP keeps your brews in the folder Documents/FermentCUBE.",
+        "NSLocalNetworkUsageDescription": "FermentCAP talks to your FermentCAP loggers on your home network."
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "afterPack": "build/afterPack.js"
+  }
+}
