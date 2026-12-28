@@ -65,8 +65,12 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "FermentCAP-Setup-${version}.${ext}"
     },
-    "afterPack": "build/afterPack.js"
+    "afterPack": "build/afterPack.js",
+    "portable": {
+      "artifactName": "FermentCAP-${version}-portable.${ext}"
+    }
   }
 }
