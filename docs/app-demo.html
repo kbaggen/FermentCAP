@@ -161,8 +161,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
           <div><label for="bFg">FG (leave empty to use the logger's gravity)</label><input id="bFg" inputmode="decimal" placeholder="auto"></div>
           <div><label for="bStart">Brew start</label><input id="bStart" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.yyyy hh:mm"></div>
           <div><label for="bEnd">Brew end</label><input id="bEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.yyyy hh:mm"></div>
-          <div><label for="bBf">Brewfather batch no. (for the temperature set point)</label><input id="bBf" inputmode="numeric" placeholder="for example 12, 0 = off"></div>
-          <div><label for="bOv">Own set temperature (overrules the Brewfather set temperature)</label><input id="bOv" inputmode="decimal" placeholder="empty = use Brewfather"></div>
+          <div class="wide"><label for="bBf">Brewfather batch no. (for the temperature set point)</label><input id="bBf" inputmode="numeric" placeholder="for example 12, 0 = off"></div>
           <div class="wide"><small id="bfNote" style="color:var(--mute)"></small></div>
         </div>
         <div class="row" style="margin-top:10px">
@@ -182,6 +181,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
             <div><label for="eqVolL">Fermenter volume, litres</label><input id="eqVolL" inputmode="decimal" autocomplete="off" placeholder="30"></div>
             <div><label for="eqMat">Fermenter material</label><select id="eqMat"><option value="">Not set</option><option value="plastic">Plastic</option><option value="metal">Metal</option></select></div>
             <div><label for="eqLid">Lid or airlock</label><input id="eqLid" autocomplete="off" placeholder="S-type airlock"></div>
+            <div><label for="eqWater">Water level in the airlock</label><input id="eqWater" autocomplete="off" placeholder="to the mark, 20 mL"></div>
             <div><label for="eqCount">Bubble counting</label><input id="eqCount" autocomplete="off" placeholder="gyro, sensitivity 5"></div>
             <div><label for="eqHydro">Hydrometer for the FG</label><input id="eqHydro" autocomplete="off" placeholder="glass hydrometer"></div>
           </div>
@@ -198,6 +198,16 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
           <div class="wide"><label for="pSlope">gravity = start OG − polynomial × sum bubbles/liter ÷ 1000</label><input id="pSlope" inputmode="decimal" placeholder="0.0075" autocomplete="off"></div>
         </div>
         <p class="note" id="pHint" style="margin:10px 0 0"></p>
+        <div id="mgBox" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+          <h3 style="margin:0 0 4px;font-size:14px">Midterm hydrometer check</h3>
+          <p class="note" style="margin:0 0 9px">Measure the gravity with a hydrometer or refractometer while the brew is running, and enter it here. The app notes how many bubbles per liter were counted at that moment and works out the polynomial from your start gravity.</p>
+          <div class="f">
+            <div><label for="mgSg">Measured gravity (SG)</label><input id="mgSg" inputmode="decimal" placeholder="1.030" autocomplete="off"></div>
+            <div><label for="mgT">Time (empty = now)</label><input id="mgT" type="text" inputmode="numeric" autocomplete="off" placeholder="dd.mm.yyyy hh:mm"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><button id="mgAdd" class="sm">Add the check</button></div>
+          <div id="mgList" style="margin-top:10px"></div>
+        </div>
       </div>
       <div class="card" id="cardLogger">
         <h2>Logger</h2>
@@ -240,6 +250,13 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
     <div class="card">
       <h2>WiFi plug, live</h2>
       <div class="tiles" id="plugNow"></div>
+    </div>
+    <div class="card">
+      <h2>Set temperature</h2>
+      <div class="f" style="grid-template-columns:minmax(0,1fr)">
+        <div><label for="bOv">Own set temperature (overrules the Brewfather set temperature)</label><input id="bOv" inputmode="decimal" placeholder="empty = use Brewfather"></div>
+      </div>
+      <p class="note" style="margin:10px 0 0">Optional, for this brew. Left empty, the set temperature comes from the Brewfather batch (the batch number is on the Brew tab).</p>
     </div>
     <div class="card rel">
       <h2>Temperature control history</h2>
@@ -747,7 +764,9 @@ function compute() {
   R.lsum = null; if (vol) { let q = 0, pv = null; R.lsum = rows.map(r => { const dt = pv === null ? S.cycleS * 1000 : Math.min(r.t - pv, capMs); pv = r.t; q += r.bpm * dt / 60000 / vol; return { t: r.t, v: q }; }); }   // bubbles counted since brew start (bubbles/min x minutes) per liter, same count as "Bubbles counted"
   R.sumTot = R.lsum && R.lsum.length ? R.lsum[R.lsum.length - 1].v : null;
   R.polyNow = R.poly && rows.length && R.poly[R.poly.length - 1].t === rows[rows.length - 1].t ? R.poly[R.poly.length - 1].v : null;   // none when the newest reading is out of range
+  R.sens = sensOf(b, rows, S.cycleS);
   // beer
+  if (b.abvSrc === "bubbles" && fgAuto && R.polyNow !== null) { fg = R.polyNow; R.fg = fg; R.fgBub = true; }   // alcohol from the gravity from bubbles, when chosen under Alcohol
   R.op = og !== null ? plato(og) : null; R.fp = fg !== null ? plato(fg) : null;
   if (og !== null && fg !== null && og > fg - 0.0001) {
     R.abv = (og - fg) * 131.25;
@@ -822,13 +841,21 @@ function recordPoly(R) {                                              // a brew 
   const ok = b.end && R.og !== null && R.fg !== null && R.og - R.fg >= 0.004 && R.sumTot > 0 && R.vol;
   if (!R.rows.length) return;                                           // the readings are not loaded yet (a brew just arrived): leave the saved polynomial alone
   if (!ok) { if (old) { S.polys.splice(i, 1); savePolysSoon(); } return; }
-  const rec = { id: b.id, name: b.name || b.id, end: b.end, equip: b.equip || "", poly: +((R.og - R.fg) * 1000 / R.sumTot).toPrecision(3), og: R.og, fg: R.fg, vol: R.vol, sum: Math.round(R.sumTot), out: old ? !!old.out : false };
+  const rec = { id: b.id, name: b.name || b.id, end: b.end, equip: b.equip || "", poly: +((R.og - R.fg) * 1000 / R.sumTot).toPrecision(3), og: R.og, fg: R.fg, vol: R.vol, sum: Math.round(R.sumTot), out: old ? !!old.out : false, sens: sensStore(R.sens) };
   if (old && JSON.stringify(old) === JSON.stringify(rec)) return;
   if (old) S.polys[i] = rec; else S.polys.push(rec);
   savePolysSoon();
 }
 const medianOf = a => { const v = [...a].sort((x, y) => x - y), n = v.length; return n ? (n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2) : null; };
 const fmtPoly = v => +v.toPrecision(3);
+const hsOf = (r, eq) => { const V = +String(eq && eq.volL || "").replace(",", "."), a = +String(r && r.vol || "").replace(",", "."); return V > 0 && a > 0 && a < V ? (V - a) / V * 100 : null; };   // headspace in %, fermenter volume against the amount of beer
+function hsFit(rows, eq) {          // polynomial against headspace, a straight line through the brews: only with 3 brews and at least 3 points of difference in headspace
+  const p = rows.map(r => [hsOf(r, eq), r.poly]).filter(x => x[0] !== null), n = p.length; if (n < 3) return null;
+  const lo = Math.min(...p.map(x => x[0])), hi = Math.max(...p.map(x => x[0])); if (hi - lo < 3) return null;
+  const mx = p.reduce((a, x) => a + x[0], 0) / n, my = p.reduce((a, x) => a + x[1], 0) / n;
+  const sxx = p.reduce((a, x) => a + (x[0] - mx) ** 2, 0), k = p.reduce((a, x) => a + (x[0] - mx) * (x[1] - my), 0) / sxx;
+  return { lo, hi, n, k, at: h => Math.max(0, my + k * (h - mx)) };
+}
 function eqChart(recs, cur, lo, hi, med) {
   const W = 440, H = 130, L = 56, Rr = 10, T = 10, B = 22, pw = W - L - Rr, ph = H - T - B;
   const vals = recs.map(r => r.poly), mn = Math.min(...vals), mx = Math.max(...vals), pad = (mx - mn) * 0.25 || mx * 0.1 || 0.001, a = Math.max(0, mn - pad), z = mx + pad;
@@ -863,7 +890,7 @@ function renderHint(b, eq) {
   el.hidden = false;
   if (h.bad) { el.innerHTML = '<p class="note" style="margin:0">' + escH(h.bad) + ".</p>"; return; }
   if (h.miss) { el.innerHTML = '<p class="note" style="margin:0">Suggested polynomial from headspace: needs ' + h.miss.map(escH).join(" and ") + ".</p>"; return; }
-  el.innerHTML = '<p style="margin:0 0 6px">Suggested polynomial from headspace: <b>' + h.v + "</b> (" + h.mat + ", " + f(h.amt, 1) + " L in " + f(h.vol, 0) + " L = " + f(h.hs, 0) + " % headspace)." + (h.out ? ' <span class="note">Outside 15 to 30 % headspace this is an extrapolation, so use your own experience.</span>' : "") + '</p><div class="row"><button id="eqHintUse" class="sm">Use ' + h.v + "</button></div>";
+  el.innerHTML = '<p style="margin:0 0 6px">Suggested polynomial from headspace: <b>' + h.v + "</b> (" + h.mat + ", " + f(h.amt, 1) + " L in " + f(h.vol, 0) + " L = " + f(h.hs, 0) + " % headspace)." + '</p><div class="row"><button id="eqHintUse" class="sm">Use ' + h.v + "</button></div>";
   $("eqHintUse").onclick = () => { $("pSlope").value = String(h.v); $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
 }
 function renderEquip(R) {
@@ -884,19 +911,79 @@ function renderEquip(R) {
     if (v.length < 3) h += '<p class="note" style="margin:0 0 6px">Only ' + v.length + " brew" + (v.length > 1 ? "" : "") + ": a rough guide. The polynomial also depends on the yeast, the wort and the temperature.</p>";
     if (v.length >= 5) { const last = v.slice(-3), prev = v.slice(0, -3), la = last.reduce((a, c) => a + c, 0) / 3, pa = prev.reduce((a, c) => a + c, 0) / prev.length; h += '<p class="note" style="margin:0 0 6px">The last 3 brews average ' + fmtPoly(la) + ", " + f(Math.abs(la / pa - 1) * 100, 0) + " % " + (la >= pa ? "above" : "below") + " the earlier ones.</p>"; }
     if (R.sumTot > 0 && R.og !== null && !b.end) { const g = k => f(R.og - k * R.sumTot / 1000, 3); h += '<p style="margin:0 0 6px">With this brew\'s bubbles so far (' + f(R.sumTot, 0) + " per liter), the gravity from bubbles would be <b>" + g(med) + "</b> with the median, " + g(hi) + " with the highest and " + g(lo) + " with the lowest polynomial.</p>"; }
-    h += '<div class="row" style="margin:0 0 8px"><button id="eqUse" class="sm">Use the median ' + fmtPoly(med) + "</button></div>";
+    const fit = hsFit(others, eq), hn = hintOf(b, eq), hsNow = hn && hn.hs !== undefined ? hn.hs : null, hsAll = others.map(r => hsOf(r, eq)).filter(x => x !== null);
+    if (fit && hsNow !== null) h += '<p style="margin:0 0 6px">The polynomial depends on the headspace. These brews had ' + f(fit.lo, 0) + " to " + f(fit.hi, 0) + " % headspace. At this brew's headspace, " + f(hsNow, 0) + " %, the polynomial would be about <b>" + fmtPoly(fit.at(hsNow)) + "</b>, from a straight line through the brews. A rough guide.</p>";
+    else if (hsAll.length > 1 && Math.max(...hsAll) - Math.min(...hsAll) >= 3) h += '<p class="note" style="margin:0 0 6px">The headspace differs from ' + f(Math.min(...hsAll), 0) + " to " + f(Math.max(...hsAll), 0) + " %, and the polynomial rises with the headspace, so the median mixes them. Brews with the same filling compare best.</p>";
+    h += '<div class="row" style="margin:0 0 8px"><button id="eqUse" class="sm">Use the median ' + fmtPoly(med) + "</button>" + (fit && hsNow !== null ? '<button id="eqUseHs" class="sm" data-v="' + fmtPoly(fit.at(hsNow)) + '">Use ' + fmtPoly(fit.at(hsNow)) + " for this headspace</button>" : "") + "</div>";
   } else h += '<p class="note" style="margin:0 0 6px">The only brew here is this one. Another brew on this equipment will get a suggestion.</p>';
   h += eqChart(all, b.id, lo, hi, med);
-  h += '<table style="margin-top:6px;font-size:12.5px"><tr><td style="color:var(--mute)">#</td><td style="color:var(--mute)">Brew</td><td style="color:var(--mute)">OG → FG</td><td style="color:var(--mute);text-align:right">Polynomial</td><td style="color:var(--mute);text-align:right">Use</td></tr>' +
-    all.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + escH(r.name) + (r.id === b.id ? " (this brew)" : "") + '<br><span class="note">' + fmtDT(r.end) + "</span></td><td>" + f(r.og, 3) + " → " + f(r.fg, 3) + '</td><td style="text-align:right">' + r.poly + '</td><td style="text-align:right"><input type="checkbox" class="eqUseBox" data-id="' + escH(r.id) + '" style="width:auto"' + (r.out ? "" : " checked") + "></td></tr>").join("") + "</table>" +
-    '<p class="note" style="margin:6px 0 0">Untick a brew that went differently (other yeast, a leaking airlock) to leave it out of the median.</p>';
+  h += '<table style="margin-top:6px;font-size:12.5px"><tr><td style="color:var(--mute)">#</td><td style="color:var(--mute)">Brew</td><td style="color:var(--mute)">OG → FG</td><td style="color:var(--mute);text-align:right">Headspace</td><td style="color:var(--mute);text-align:right">Polynomial</td><td style="color:var(--mute);text-align:right">Use</td></tr>' +
+    all.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + escH(r.name) + (r.id === b.id ? " (this brew)" : "") + '<br><span class="note">' + fmtDT(r.end) + "</span></td><td>" + f(r.og, 3) + " → " + f(r.fg, 3) + '</td><td style="text-align:right">' + (hsOf(r, eq) === null ? "-" : f(hsOf(r, eq), 0) + " %") + '</td><td style="text-align:right">' + r.poly + '</td><td style="text-align:right"><input type="checkbox" class="eqUseBox" data-id="' + escH(r.id) + '" style="width:auto"' + (r.out ? "" : " checked") + "></td></tr>").join("") + "</table>" +
+    '<p class="note" style="margin:6px 0 0">Untick a brew that went differently (a leaking airlock) to leave it out of the median.</p>';
+  h += sensHtml(R, all, inc, b, eq);
   out.innerHTML = h;
+  const uh = $("eqUseHs"); if (uh) uh.onclick = () => { $("pSlope").value = uh.dataset.v; $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
   const u = $("eqUse"); if (u) u.onclick = () => { $("pSlope").value = String(fmtPoly(med)); $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
   out.querySelectorAll(".eqUseBox").forEach(x => x.onchange = () => { const r = S.polys.find(p => p.id === x.dataset.id); if (r) { r.out = !x.checked; savePolysSoon(); renderEquip(compute()); } });
 }
+function wireAbvMenu(R) {      // the small arrow on the Alcohol tile: which gravity the alcohol is worked out from
+  const btn = $("abvMenu"); if (!btn) return;
+  let pop = $("abvPop");
+  if (!pop) {
+    pop = document.createElement("div"); pop.id = "abvPop"; pop.hidden = true;
+    pop.style.cssText = "position:fixed;z-index:60;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:250px;max-width:min(320px,calc(100vw - 16px));font-size:13px";
+    document.body.appendChild(pop);
+    document.addEventListener("click", e => { if (!e.target.closest("#abvPop") && !e.target.closest("#abvMenu")) pop.hidden = true; });
+  }
+  btn.onclick = e => {
+    e.stopPropagation(); if (!pop.hidden) { pop.hidden = true; return; }
+    const b = S.brew, src = (S.plug || {}).gsrc, bub = !!(b.poly && b.poly.on), cur = b.abvSrc === "bubbles" && bub ? "bubbles" : "hydro";
+    const row = (v, txt, off) => '<label style="display:flex;gap:7px;align-items:center;margin:5px 0' + (off ? ";opacity:.55" : "") + '"><input type="radio" name="abvSrc" value="' + v + '" style="width:auto"' + (cur === v ? " checked" : "") + (off ? " disabled" : "") + "> " + txt + "</label>";
+    pop.innerHTML = '<div style="color:var(--mute);font-size:11.5px;margin:0 0 4px">Alcohol is worked out from the start OG and this gravity</div>' +
+      row("hydro", "Hydrometer " + (src ? "(" + escH(src) + ")" : "(RAPT Pill, Tilt or iSPINDEL)")) + row("bubbles", "Gravity from bubbles", !bub) +
+      (bub ? "" : '<div class="note" style="margin:4px 0 0">Switch on "Gravity from bubbles" in the Brew card first.</div>') +
+      (b.fg ? '<div class="note" style="margin:4px 0 0">A FG you typed in the Brew card is used before either of these.</div>' : "");
+    const r = btn.getBoundingClientRect(); pop.style.top = r.bottom + 6 + "px"; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 330)) + "px"; pop.hidden = false;
+    pop.querySelectorAll("input").forEach(x => x.onchange = () => { S.brew.abvSrc = x.value; saveSoon(); pop.hidden = true; render(); });
+  };
+}
+function renderChecks(R) {      // midterm hydrometer checks: the polynomial from a gravity measured while the brew runs
+  const b = S.brew, out = $("mgList"); if (!b || !out) return;
+  if (!$("mgAdd").onclick) {
+    $("mgAdd").onclick = () => {
+      const sg = parseFloat(String($("mgSg").value).replace(",", ".")), raw = $("mgT").value.trim(), t = raw ? fromLocalInput(raw) : Date.now();
+      if (!(sg > 0.99 && sg < 1.2)) { showMsg("Type the measured gravity as SG, for example 1.030."); return; }
+      if (t === null) { showMsg("Type the time as dd.mm.yyyy hh:mm, or leave it empty for now."); return; }
+      const c = S.brew.checks || (S.brew.checks = []); c.push({ t, sg }); c.sort((x, y) => x.t - y.t);
+      $("mgSg").value = ""; $("mgT").value = ""; saveSoon(); render();
+    };
+    out.onclick = e => { const x = e.target.closest("[data-mgdel]"); if (!x) return; S.brew.checks.splice(+x.dataset.mgdel, 1); saveSoon(); render(); };
+  }
+  const ch = b.checks || []; if (!ch.length) { out.innerHTML = ""; return; }
+  const have = R.og !== null && R.lsum && R.lsum.length, ks = []; let rows = "";
+  ch.forEach((c, i) => {
+    let sum = null; if (R.lsum && R.lsum.length) { sum = 0; for (const p of R.lsum) { if (p.t <= c.t) sum = p.v; else break; } }
+    const k = have && sum > 0 && R.og - c.sg >= 0.004 ? +((R.og - c.sg) * 1000 / sum).toPrecision(3) : null;
+    if (k !== null) ks.push(k);
+    rows += "<tr><td>" + fmtDT(c.t) + "</td><td>" + f(c.sg, 3) + '</td><td style="text-align:right">' + (sum !== null ? f(sum, 0) : "-") + '</td><td style="text-align:right">' + (k !== null ? k : "-") + '</td><td style="text-align:right"><button class="sm" data-mgdel="' + i + '" title="Remove this check">&times;</button></td></tr>';
+  });
+  let h = '<table style="font-size:12.5px"><tr><td style="color:var(--mute)">Time</td><td style="color:var(--mute)">SG</td><td style="color:var(--mute);text-align:right">Bubbles/liter</td><td style="color:var(--mute);text-align:right">Polynomial</td><td></td></tr>' + rows + "</table>";
+  if (!have) h += '<p class="note" style="margin:8px 0 0">Needs the start gravity (OG) and the brew volume, to count bubbles per liter.</p>';
+  else if (!ks.length) h += '<p class="note" style="margin:8px 0 0">At the time of these checks the gravity had not fallen enough (at least 0.004 below the OG), or no bubbles were counted yet, so no polynomial can be worked out.</p>';
+  else {
+    const last = ks[ks.length - 1], avg = fmtPoly(ks.reduce((a, c) => a + c, 0) / ks.length), now = k => R.sumTot > 0 ? f(R.og - k * R.sumTot / 1000, 3) : null;
+    h += '<p style="margin:8px 0 6px">' + (ks.length > 1 ? "Latest check " : "This check ") + "gives a polynomial of <b>" + last + "</b>" + (now(last) ? ", which makes the gravity from bubbles <b>" + now(last) + "</b> now" : "") + ".</p>" +
+      '<div class="row"><button id="mgUseL" class="sm">Use ' + last + "</button>" + (ks.length > 1 ? '<button id="mgUseA" class="sm">Use the average ' + avg + "</button>" : "") + "</div>" +
+      '<p class="note" style="margin:6px 0 0">The polynomial is worked out from the start gravity and the bubbles counted at the time of the check. A check later in the fermentation is usually the better one.</p>';
+  }
+  out.innerHTML = h;
+  const use = v => { $("pSlope").value = String(v); $("pOn").checked = true; S.brew.poly = { on: true, slope: $("pSlope").value, v: 3 }; saveSoon(); render(); };
+  if ($("mgUseL")) $("mgUseL").onclick = () => use(ks[ks.length - 1]);
+  if ($("mgUseA")) $("mgUseA").onclick = () => use(fmtPoly(ks.reduce((a, c) => a + c, 0) / ks.length));
+}
 function wireEquip() {
   const eqs = () => S.cfg.equip || (S.cfg.equip = []), cur = () => eqs().find(e => e.id === S.brew.equip);
-  const fillEdit = () => { const e = cur(); if (!e) return; $("eqName").value = e.name || ""; $("eqFerm").value = e.ferm || ""; $("eqLid").value = e.lid || ""; $("eqCount").value = e.count || ""; $("eqVolL").value = e.volL || ""; $("eqMat").value = e.mat || ""; $("eqHydro").value = e.hydro || ""; };
+  const fillEdit = () => { const e = cur(); if (!e) return; $("eqName").value = e.name || ""; $("eqFerm").value = e.ferm || ""; $("eqLid").value = e.lid || ""; $("eqWater").value = e.water || ""; $("eqCount").value = e.count || ""; $("eqVolL").value = e.volL || ""; $("eqMat").value = e.mat || ""; $("eqHydro").value = e.hydro || ""; };
   $("eqSel").onchange = e => {
     if (e.target.value === "__new") { const id = "eq" + Date.now().toString(36); eqs().push({ id, name: "New equipment" }); S.brew.equip = id; saveCfg(); fillEdit(); $("eqEdit").hidden = false; setTimeout(() => { $("eqName").focus(); $("eqName").select(); }, 0); }
     else { S.brew.equip = e.target.value; $("eqEdit").hidden = true; }
@@ -904,7 +991,7 @@ function wireEquip() {
   };
   $("eqEditBtn").onclick = () => { fillEdit(); $("eqEdit").hidden = false; renderEquip(compute()); };
   $("eqDone").onclick = () => { $("eqEdit").hidden = true; render(); };
-  for (const [id, k] of [["eqName", "name"], ["eqFerm", "ferm"], ["eqVolL", "volL"], ["eqMat", "mat"], ["eqLid", "lid"], ["eqCount", "count"], ["eqHydro", "hydro"]]) $(id).oninput = e => { const x = cur(); if (!x) return; x[k] = e.target.value; saveCfg(); renderHint(S.brew, x); if (k === "name") { const o = $("eqSel").selectedOptions[0]; if (o) o.textContent = x.name || "Equipment"; } };
+  for (const [id, k] of [["eqName", "name"], ["eqFerm", "ferm"], ["eqVolL", "volL"], ["eqMat", "mat"], ["eqLid", "lid"], ["eqWater", "water"], ["eqCount", "count"], ["eqHydro", "hydro"]]) $(id).oninput = e => { const x = cur(); if (!x) return; x[k] = e.target.value; saveCfg(); renderHint(S.brew, x); if (k === "name") { const o = $("eqSel").selectedOptions[0]; if (o) o.textContent = x.name || "Equipment"; } };
   $("eqDel").onclick = () => { const x = cur(); if (!x) return; S.cfg.equip = eqs().filter(e => e.id !== x.id); for (const r of S.polys) if (r.equip === x.id) r.equip = ""; for (const b of Object.values(S.live)) if (b.equip === x.id) { b.equip = ""; saveSoon(b); } S.brew.equip = ""; saveCfg(); savePolysSoon(); saveSoon(); $("eqEdit").hidden = true; render(); };
 }
 
@@ -923,18 +1010,19 @@ function render() {
     tile("t", "Temperature" + srcTag((S.plug || {}).tsrc), l && l.temp !== null ? f(l.temp, 1) : "-", "°C", avg60(R.rows, r => r.temp, 1)) +
     tile("p", "Pressure", l && l.psi !== null && R.hasP ? f(l.psi, 1) : "-", "PSI", R.hasP ? avg60(R.rows, r => r.psi, 1) : "") +
     tile("", "Running", fmtDur(R.w.t1 - R.w.t0)) +
-    tile("", "Alcohol", R.abv !== undefined ? f(R.abv, 1) : "-", "% ABV");
+    tile("", 'Alcohol <button id="abvMenu" title="Choose the gravity the alcohol is worked out from" style="all:unset;cursor:pointer;padding:0 4px;font-size:12px;color:var(--accent)">&#9662;</button>', R.abv !== undefined ? f(R.abv, 1) : "-", "% ABV", !R.fgAuto ? "using your FG" : R.fgBub ? "using gravity from bubbles" : "using " + ((S.plug || {}).gsrc ? (S.plug || {}).gsrc + " gravity" : "the logger gravity"));
+  wireAbvMenu(R);
   renderStats(R);
   renderChart(R);
   renderStatus();
-  const ph = $("pHint"); ph.textContent = !b.poly?.on ? "Off. The graph then shows only the gravity the logger sends." : R.polyMsg || "";
+  renderChecks(R); const ph = $("pHint"); ph.textContent = !b.poly?.on ? "Off. The graph then shows only the gravity the logger sends." : R.polyMsg || "";
   $("where").textContent = hasFs ? (window.__WEB ? "Saved in this browser on this device (clearing the browser's site data removes it). Save CSV makes a copy you keep." : "Saved in " + DIR.replace("~", "your home folder") + " as " + b.id + ".json") : "Not saved: this view cannot write to your disk. Install the app to keep your data.";
 }
 function renderStats(R) {
   const rows = [], add = (k, v, n) => rows.push("<tr><td>" + k + (n ? "<small>" + n + "</small>" : "") + "</td><td>" + v + "</td></tr>");
   add("Brew running", fmtDur(R.w.t1 - R.w.t0), fmtDT(R.w.t0) + " to " + (R.w.run ? "now" : fmtDT(R.w.t1)));
   add("Start OG", R.og ? f(R.og, 3) + " (" + f(R.op, 1) + " °P)" : "-", R.og ? "" : "Enter the OG under Brew");
-  add(R.fgAuto ? "FG so far" : "FG", R.fg ? f(R.fg, 3) + " (" + f(R.fp, 1) + " °P)" : "-", R.fgAuto ? "latest gravity from the logger" : "");
+  add(R.fgAuto ? "FG so far" : "FG", R.fg ? f(R.fg, 3) + " (" + f(R.fp, 1) + " °P)" : "-", R.fgBub ? "gravity from bubbles" : R.fgAuto ? "latest gravity from the logger" : "");
   add("Alcohol, simple formula", R.abv !== undefined ? f(R.abv, 2) + " % ABV" : "-", "(OG − FG) × 131.25");
   add("Alcohol, advanced formula", R.abvAlt !== undefined ? f(R.abvAlt, 2) + " % ABV" : "-", "better above about 7.5 %");
   add("Apparent attenuation", R.att !== undefined ? f(R.att, 1) + " %" : "-");
@@ -1343,13 +1431,13 @@ const SETTINGS = [
   { g: "General", t: "How the logger counts time and shows its readings.", f: [
     { n: "blop_time_in_min", l: "Time to run, minutes", k: "num", min: 1, max: 120, h: "How long each bubble count runs before the logger sends a reading. A shorter time gives more points on the graph, a longer one gives steadier numbers." },
     { n: "temp_cf", l: "Temperature unit", k: "sel", o: [["c", "Celsius (°C)"], ["f", "Fahrenheit (°F)"]], h: "Used on the logger's own page and display. This app always shows °C." },
-    { n: "bubble_color", l: "Bubble colour", k: "sel", o: [["yellow", "Yellow"], ["red", "Red"], ["green", "Green"], ["blue", "Blue"]], h: "The colour of the bubble on the AtomS3 screen. It has no effect on the readings." } ] },
+    { n: "bubble_color", l: "Bubble colour", k: "sel", o: [["yellow", "Yellow"], ["red", "Red"], ["green", "Green"], ["blue", "Blue"]], h: "The colour of the bubble on the AtomS3 screen. It has no effect on the readings." },
+    { n: "serial_detail", l: "Serial output detail", k: "sel", o: [["short", "Short"], ["normal", "Normal"], ["full", "Full"]], h: "How much the logger writes to the Serial Monitor and the Serial tab. Short: one line per cycle plus the plug lines. Normal: the cycle in labelled parts. Full: every detail, also each bubble." } ] },
   { g: "Bubble counting", t: "Change these one at a time and watch the Serial tab, so you can see what each change does.", f: [
     { n: "sensitivity", l: "Activity sensor", k: "num", min: 0, max: 2000, h: "Gyro: 3 to 6 on the AtomS3, 6 to 10 on the ESP32-S3 DevKit. A lower value counts more bubbles, a higher value fewer. 1000 switches to the sound sensor, 0 switches bubble counting off. Changing between gyro, sound and off restarts the logger." },
     { n: "rearm_pct", l: "Re-arm level, % of limit", k: "num", min: 0, max: 100, gyro: 1, h: "Gyro only. After a bubble, the signal must fall below this share of the limit before the next bubble counts, so one ringing bubble is counted once. Use 60 to 95, 0 is off. Lower gives fewer repeats, but a shaky signal can miss bubbles." },
     { n: "auto_sens", l: "Automatic sensitivity", k: "sel", o: [["off", "Off"], ["on", "On"]], gyro: 1, h: "Gyro only. On: the logger raises the limit a little when it sees bubbles counted twice, and lowers it when it does not, never more than 20 % from the Activity sensor value. Off: the value you typed is used as it is." },
     { n: "outlier_filter", l: "Outlier filter", k: "sel", o: [["on", "On"], ["off", "Off"]], h: "On: a sudden jump in bubbles per minute is treated as a false reading and the previous value is sent instead. Turn it Off to see the raw values, or when a real change is being held back." },
-    { n: "serial_detail", l: "Serial output detail", k: "sel", o: [["short", "Short"], ["normal", "Normal"], ["full", "Full"]], h: "How much the logger writes to the Serial Monitor and the Serial tab. Short: one line per cycle plus the plug lines. Normal: the cycle in labelled parts. Full: every detail, also each bubble." },
     { n: "sound_us", l: "Sound filter, microseconds", k: "num", min: 0, max: 1000, snd: 1, h: "Sound sensor only. Ignores very short sound spikes. Raise it if ghost bubbles remain after the potentiometer is set. Use 50 to 250, 0 is off." } ] },
   { g: "eHydrometer (gravity)", t: "A Tilt, RAPT Pill or iSPINDEL sends gravity and temperature to the logger over Bluetooth or Wi-Fi, and the logger forwards them to Brewfather. The gravity then appears in this app. Change it only when you swap or add a hydrometer.", f: [
     { n: "TILT", l: "eHydrometer in use", k: "tilt", h: "0 = none (the logger alone). Tilt colour 1 to 8: 1 Red, 2 Green, 3 Black, 4 Purple, 5 Orange, 6 Blue, 7 Yellow, 8 Pink. RAPT Pill: 100 if you have one, or its MAC address like 78:e3:6d:3d:11:7c. iSPINDEL: its chip ID, a number." },
@@ -1531,6 +1619,63 @@ function wireSettings() {
 }
 
 /* ---------- the logger's own history (firmware 1.3 and newer) ---------- */
+function noteSet(b, set, rn, t) {      // the logger's settings log: sensitivity, re-arm and auto in use at record number rn
+  let e = null; for (const s of set) { if (s[0] <= rn) e = s; else break; }
+  if (!e) return;
+  const L = b.setLog || (b.setLog = []), l = L[L.length - 1];
+  if (!l || Math.abs(l.lim - e[1]) > 0.0001 || l.rea !== e[2] || l.au !== e[3]) L.push({ t, lim: e[1], rea: e[2], au: e[3] });
+}
+/* Sensitivity used and doubles of a brew, and a proposal for the next brew (a proposal only). */
+function sensOf(b, rows, cycS) {
+  const hs = rows.filter(r => r.dbl !== undefined && r.dbl !== null), L = (b.setLog || []).slice();
+  if (!hs.length || !L.length || !cycS) return null;
+  const mins = cycS / 60, pk = Math.max(...hs.map(r => r.bpm)), cfgAt = t => { let c = L[0]; for (const e of L) { if (e.t <= t) c = e; else break; } return c; };
+  let n = 0, x = 0, na = 0, xa = 0, nt = 0, xt = 0, up = 0; const offs = [], eff = [], dur = new Map();
+  hs.forEach(r => {
+    const c = cfgAt(r.t), cnt = r.bpm * mins, ch = cnt * (1 - Math.exp(-(cnt / cycS) * 0.08)), ex = Math.max(0, r.dbl - ch);
+    n += cnt; x += ex; if (r.bpm >= 0.25 * pk) { na += cnt; xa += ex; } else { nt += cnt; xt += ex; }
+    if (c.au) { offs.push(r.off); if (r.off >= 20) up++; }
+    eff.push(c.lim * (1 + (c.au ? r.off : 0) / 100)); dur.set(c, (dur.get(c) || 0) + 1);
+  });
+  let dom = L[0], dm = -1; dur.forEach((v, c) => { if (v > dm) { dm = v; dom = c; } });
+  const share = n > 0 ? x / n : null;
+  const o = { T: dom.lim, rea: dom.rea, au: !!dom.au, changed: dur.size > 1, share, shareAct: na >= 100 ? xa / na : null, shareTail: nt >= 100 ? xt / nt : null, n: Math.round(n), limMin: Math.min(...eff), limMax: Math.max(...eff), prop: null, why: "needs at least 300 counted bubbles with doubles recorded" };
+  if (n >= 300 && dom.lim > 0) {
+    if (dom.au && offs.length >= 10) {
+      const mo = medianOf(offs);
+      if (up / offs.length >= 0.5) { o.prop = +(dom.lim * 1.2).toFixed(2); o.why = "the automatic limit sat at its upper end (+20 %) most of the time"; }
+      else if (Math.abs(mo) < 1) { o.prop = dom.lim; o.why = "the automatic limit stayed close to your typed value, so keep it"; }
+      else { o.prop = +(dom.lim * (1 + mo / 100)).toFixed(2); o.why = "the automatic limit settled about " + f(Math.abs(mo), 0) + " % " + (mo > 0 ? "above" : "below") + " your typed value"; }
+    } else {
+      const adj = Math.min(0.2, Math.max(0, share - 0.05));
+      if (adj < 0.01) { o.prop = dom.lim; o.why = "few excess doubles, so keep the limit"; }
+      else { o.prop = +(dom.lim * (1 + adj)).toFixed(2); o.why = "excess doubles " + f(share * 100, 1) + " %, which is over 5 %"; }
+    }
+  }
+  return o;
+}
+const sensStore = s => s ? { T: s.T, rea: s.rea, au: s.au, ch: s.changed, share: s.share, prop: s.prop, n: s.n } : undefined;
+function sensHtml(R, all, inc, b, eq) {
+  const cur = R.sens, rows = all.filter(r => r.sens), pct = v => v === null || v === undefined ? "-" : f(v * 100, 1) + " %";
+  if (!rows.length && !cur) return '<p class="note" style="margin:12px 0 0">Sensitivity used and a proposal for the next brew need firmware 1.5b or newer, which records the limit, the re-arm level and the doubles. Brews read from it from now on show up here.</p>';
+  let h = '<h3 style="margin:14px 0 4px;font-size:14px">Sensitivity used and proposal</h3>';
+  if (cur) h += '<p style="margin:0 0 6px">This brew: limit <b>' + f(cur.T, 2) + "</b>, re-arm " + cur.rea + " %, auto " + (cur.au ? "on" : "off") + (cur.changed ? " (changed during the brew)" : "") + (cur.au ? ", limit in use " + f(cur.limMin, 2) + " to " + f(cur.limMax, 2) : "") + ", excess doubles <b>" + pct(cur.share) + "</b>" + (cur.shareAct !== null ? " (" + pct(cur.shareAct) + " while active, " + pct(cur.shareTail) + " in the tail)" : "") + ". " + (cur.prop !== null ? "Proposal for the next brew: <b>" + f(cur.prop, 2) + "</b> (" + escH(cur.why) + ")." : escH(cur.why) + ".") + "</p>";
+  if (rows.length) {
+    const th = t => '<td style="color:var(--mute)' + (t[1] ? ";text-align:right" : "") + '">' + t[0] + "</td>";
+    h += '<table style="font-size:12.5px"><tr>' + [["Brew"], ["Limit", 1], ["Re-arm", 1], ["Auto", 1], ["Doubles", 1], ["Proposal", 1]].map(th).join("") + "</tr>" +
+      rows.map(r => "<tr><td>" + escH(r.name) + (r.id === b.id ? " (this brew)" : "") + '</td><td style="text-align:right">' + f(r.sens.T, 2) + '</td><td style="text-align:right">' + r.sens.rea + ' %</td><td style="text-align:right">' + (r.sens.au ? "on" : "off") + (r.sens.ch ? "*" : "") + '</td><td style="text-align:right">' + pct(r.sens.share) + '</td><td style="text-align:right"><b>' + (r.sens.prop !== null ? f(r.sens.prop, 2) : "-") + "</b></td></tr>").join("") + "</table>";
+    if (rows.some(r => r.sens.ch)) h += '<p class="note" style="margin:4px 0 0">* The settings were changed during that brew, so its counts are not all comparable.</p>';
+  }
+  const pv = inc.filter(r => r.sens && r.sens.prop !== null).map(r => r.sens);
+  if (pv.length) {
+    const avg = pv.reduce((a, s) => a + s.prop, 0) / pv.length, lo = Math.min(...pv.map(s => s.prop)), hi = Math.max(...pv.map(s => s.prop));
+    const mixed = new Set(pv.map(s => s.rea)).size > 1 || new Set(pv.map(s => s.au)).size > 1;
+    h += '<p style="margin:8px 0 0">Average proposal over <b>' + pv.length + " brew" + (pv.length > 1 ? "s" : "") + "</b> with this equipment: <b>" + f(avg, 2) + "</b>" + (pv.length > 1 ? " (from " + f(lo, 2) + " to " + f(hi, 2) + ")" : "") + ". The ticked brews above count." + (mixed ? " They used different re-arm levels or auto settings, so the average mixes them." : "") + (pv.length < 3 ? " Only a rough guide with so few brews." : "") + "</p>";
+  }
+  h += '<p class="note" style="margin:8px 0 0;border-left:3px solid var(--accent);padding-left:8px"><b>Only for exactly the same equipment.</b> Use these proposals only with the same fermenter and lid, the same type of airlock <b>with the same amount of water in it</b>, the same filling (<b>the same headspace</b>) and the logger fitted the same way. A different airlock, water level or headspace changes how the bubbles pass and how many doubles you get, so the numbers no longer fit. ' +
+    (eq && (eq.lid || eq.water) ? "Recorded for this equipment: " + [eq.lid ? "lid or airlock: " + escH(eq.lid) : "", eq.water ? "water level: " + escH(eq.water) : ""].filter(Boolean).join(", ") + "." : "Write the airlock and the water level under Edit this equipment, so you can check it next time.") + "</p>";
+  return h;
+}
 const HSTATE = ["idle", "heat", "cool", "off"];
 async function syncHistory(b) {
   const c = rtOf(b);
@@ -1553,11 +1698,13 @@ async function syncHistory(b) {
       if (t0 !== undefined) b.samples = b.samples.filter(x => x.hs || x.t < t0 * 1000);
     }
     const new_ = [];
-    for (const x of d.rec) {
+    for (const [k, x] of d.rec.entries()) {
       const t = x[0] === null ? null : x[0] * 1000; if (t === null) continue;
       if (b.end && t > b.end + 60000) continue;
       if (!b.startAuto && b.start && t < b.start - 60000) continue;
       const smp = { t, hs: true, bpm: x[1] === null ? 0 : x[1], temp: x[2], psi: x[3], sg: x[4] };
+      if (x[7] !== undefined && x[7] !== null) { smp.dbl = x[7]; smp.off = x[8]; }     // firmware 1.5b: doubles in the cycle, and how far the automatic limit had moved (%)
+      if (d.set && d.set.length) noteSet(b, d.set, d.from + k, t);
       if (x[6] < 4) { smp.pg = { a: HSTATE[x[6]] }; if (x[5] !== null) smp.pg.st = x[5]; }
       new_.push(smp);
     }
@@ -1770,7 +1917,7 @@ async function init() {
   }
 }
 init().catch(e => { gate("Something went wrong while starting: " + String(e.message || e).replace(/</g, "&lt;")); });
-window.S = S; window.renderSettings = renderSettings; window.fillPlugForm = fillPlugForm; window.renderSerial = renderSerial;</script>
+window.S = S; window.render = render; window.renderSettings = renderSettings; window.fillPlugForm = fillPlugForm; window.renderSerial = renderSerial;</script>
 
 <script>
 (async function () {
@@ -1787,6 +1934,26 @@ window.S = S; window.renderSettings = renderSettings; window.fillPlugForm = fill
   const top = document.querySelector(".app"); if (top) top.insertBefore(bar, top.firstChild);
   const S = window.S; for (let i = 0; i < 50 && !(S.brew && S.brew.samples && S.brew.samples.length); i++) await new Promise(r => setTimeout(r, 100));
   const b = S.brew; if (!b || !b.samples || !b.samples.length) return;
+  /* equipment and five finished brews on it, all made up: the polynomial, the sensitivity used and the proposal for each */
+  { const EQ = { id: "eqdemo", name: "25 L bucket, S-airlock", ferm: "25 L plastic bucket", volL: "25", mat: "plastic", lid: "S-type airlock", water: "to the mark, about 20 mL", count: "gyro, sensitivity 5.5, re-arm 60 %", hydro: "RAPT Pill and a glass hydrometer" };
+    S.cfg.equip = [EQ]; b.equip = "eqdemo";
+    const wk = 7 * 86400000, T = Date.now();
+    const F = [["Pale ale", 1.047, 1.011, 0.0052, 74, { T: 5.0, rea: 60, au: false, ch: false, share: 0.094, prop: 5.22, n: 5530 }, "21.3", [10, 35]],
+      ["Amber ale", 1.055, 1.013, 0.0058, 57, { T: 5.2, rea: 60, au: false, ch: false, share: 0.071, prop: 5.31, n: 6140 }, "20.1", [18, 12]],
+      ["Pilsner", 1.044, 1.009, 0.0059, 41, { T: 5.2, rea: 60, au: true, ch: false, share: 0.058, prop: 5.5, n: 5360 }, "20.4", [14, 50]],
+      ["Stout", 1.061, 1.017, 0.0067, 26, { T: 5.5, rea: 60, au: true, ch: false, share: 0.043, prop: 5.62, n: 7010 }, "19.2", [9, 20]],
+      ["IPA", 1.066, 1.015, 0.0075, 9, { T: 5.5, rea: 60, au: true, ch: true, share: 0.036, prop: 5.5, n: 7720 }, "17.6", [16, 45]]];
+    S.polys = F.map((x, i) => ({ id: "demo-" + (i + 1), name: x[0], end: (d => (d.setHours(x[7][0], x[7][1], 0, 0), d.getTime()))(new Date(T - x[4] * 86400000)), equip: "eqdemo", poly: x[3], og: x[1], fg: x[2], vol: x[6], sum: Math.round((x[1] - x[2]) * 1000 / x[3]), out: false, sens: x[5] }));
+    /* this brew: doubles and the automatic limit in every reading, and the settings log */
+    const cyc = S.cycleS || 300, mins = cyc / 60, tStart = b.samples[0].t, pk = Math.max(...b.samples.map(p => p.bpm));
+    b.setLog = [{ t: tStart, lim: 5.5, rea: 60, au: true }];
+    b.samples.forEach((p, i) => {
+      const cnt = p.bpm * mins, ch = cnt * (1 - Math.exp(-(cnt / cyc) * 0.08)), sh = p.bpm >= 0.25 * pk ? 0.045 : 0.07, w = ((i * 37) % 11) / 11 - 0.5;
+      p.dbl = Math.max(0, Math.round(ch + cnt * sh * (1 + w * 0.8)));
+      p.off = p.bpm < 1 ? 0 : p.bpm >= 0.25 * pk ? 4 : 6;
+    });
+    bar.textContent = "Example brew with made-up data, so you can try the FermentCAP app. It has five earlier brews on the same equipment (see Equipment on the Brew tab). Nothing here is saved or sent.";
+  }
   /* temperature control: made-up plug decisions that follow the example temperature curve */
   const t0 = b.samples[0].t; let prevA = "idle", n = 0;
   b.plugcfg = { heat: { type: "shelly", ip: "192.168.1.50" }, cool: { type: "tasmota", ip: "192.168.1.51" } };
@@ -1798,6 +1965,7 @@ window.S = S; window.renderSettings = renderSettings; window.fillPlugForm = fill
     if (a !== prevA) p.pg.codes = [[a === "heat" ? "h" : a === "cool" ? "c" : (prevA === "heat" ? "h" : "c"), a === "idle" ? 1 : 0, 200]];
     prevA = a;
   });
+  { const q = b.samples.filter(p => (p.t - t0) / 86400000 > 6.2)[0]; if (q) b.checks = [{ t: q.t, sg: +q.sg.toFixed(3) }]; }
   S.plug = { heatType: "shelly", coolType: "tasmota", tsrc: "RAPT Pill", gsrc: "RAPT Pill", bf: "Set temperature read from batch 12", bfBatch: "12", hyst: "0.5", status: "Both plugs answer" };
   /* serial log in the logger's own format */
   const L = [], pad = x => String(x).padStart(2, "0"), tm = t => { const d = new Date(t); return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()); };
@@ -1834,7 +2002,37 @@ window.S = S; window.renderSettings = renderSettings; window.fillPlugForm = fill
   document.getElementById("t-set").addEventListener("click", () => setTimeout(() => { window.renderSettings(); info.textContent = "Example settings, made up for this demo."; }, 50));
   document.getElementById("t-serial").addEventListener("click", () => setTimeout(() => window.renderSerial(), 50));
   document.getElementById("t-plug").addEventListener("click", () => setTimeout(() => window.fillPlugForm(), 50));
+  try { window.render(); } catch (e) {}
   document.querySelector("#t-brew").click();
+})();
+</script>
+<script>
+/* small arrows on every card heading: click to close or open the card */
+(function () {
+  var PERSIST = false, KEY = "fcClosedCards", saved = {};
+  var st = document.createElement("style");
+  st.textContent = ".card.col>:not(h2){display:none!important}.card>h2.ctg{cursor:pointer;user-select:none;display:flex;align-items:center;gap:7px}.card.col>h2.ctg{margin-bottom:0}.card>h2.ctg .car{display:inline-block;width:14px;font-size:14px;line-height:1;color:var(--accent)}";
+  document.head.appendChild(st);
+  if (PERSIST) { try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; } }
+  function put(card, h, closed) {
+    card.classList.toggle("col", closed);
+    h.setAttribute("aria-expanded", closed ? "false" : "true");
+    h.title = closed ? "Open" : "Close";
+    h.firstChild.textContent = closed ? "\u25B8" : "\u25BE";
+  }
+  document.querySelectorAll(".card").forEach(function (card) {
+    var h = card.querySelector(":scope>h2"); if (!h || card.id === "cardLogger") return;
+    var name = h.textContent.trim(), a = document.createElement("span");
+    a.className = "car"; a.setAttribute("aria-hidden", "true"); h.insertBefore(a, h.firstChild);
+    h.classList.add("ctg"); h.tabIndex = 0; h.setAttribute("role", "button");
+    function flip() {
+      var c = !card.classList.contains("col"); put(card, h, c);
+      if (PERSIST) { try { if (c) saved[name] = 1; else delete saved[name]; localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+    }
+    h.addEventListener("click", function (e) { if (e.target.closest("button,input,select,textarea,a")) return; flip(); });
+    h.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target === h) { e.preventDefault(); flip(); } });
+    put(card, h, !!saved[name]);
+  });
 })();
 </script>
 </body>
