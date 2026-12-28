@@ -261,7 +261,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:12.5px}
     <div class="card rel">
       <h2>Temperature control history</h2>
       <svg id="plugChart" style="width:100%;height:250px;display:block" role="img" aria-label="Temperature, set temperature and heating or cooling over time"></svg>
-      <div class="legend"><span><i style="background:var(--temp)"></i>Temperature</span><span><i style="background:var(--warn)"></i>Set temperature</span><span><i style="background:#d9532b"></i>Heating</span><span><i style="background:#3b86d6"></i>Cooling</span><span><i style="background:var(--line)"></i>Waiting</span></div>
+      <div class="legend"><span><i style="background:var(--temp)"></i>Temperature</span><span><i style="background:var(--warn)"></i>Set temperature</span><span><i style="background:#d9532b"></i>Heating</span><span><i style="background:#3b86d6"></i>Cooling</span><span><i style="background:var(--line)"></i>Idle</span></div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -1274,7 +1274,7 @@ function fillExample() {
 }
 
 /* ---------- plug tab ---------- */
-const ACT = { heat: "Heating", cool: "Cooling", idle: "Waiting, inside the hysteresis", off: "Off, set temperature is 0" };
+const ACT = { heat: "Heating", cool: "Cooling", idle: "Idle, inside the hysteresis", off: "Off, set temperature is 0" };
 const ACOL = { heat: "#d9532b", cool: "#3b86d6", idle: "var(--line)", off: "var(--line)" };
 const codeTxt = c => (c[0] === "h" ? "Heating" : "Cooling") + (c[1] ? " off" : " on") + ": " + (c[2] === 200 ? "HTTP 200 ok" : c[2] < 0 ? "no answer (" + c[2] + ")" : "HTTP " + c[2]);
 const PLUGRE = /heating|cooling|shelly|tasmota|sonoff|hysteresis|temp[_ ]diff|settemp|relay (?:awa|wait)|set temp|smartplug/i;
