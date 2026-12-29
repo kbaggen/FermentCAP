@@ -1323,9 +1323,9 @@ function drawPlugChart(R, pr) {
     const xa = x(pr[i].t), xb = i + 1 < pr.length ? x(pr[i + 1].t) : Math.min(L + pw, xa + 6);
     el("rect", { x: xa, y: sy, width: Math.max(1.5, xb - xa), height: sh, fill: ACOL[a] });
   }
-  const set = pr.filter(r => r.pg.st !== undefined);
-  if (set.length) el("path", { d: set.map((r, i) => (i ? "L" : "M") + x(r.t).toFixed(1) + " " + y(r.pg.st).toFixed(1)).join(""), fill: "none", stroke: "var(--warn)", "stroke-width": 1.6, "stroke-dasharray": "6 4" });
   el("path", { d: rows.map((r, i) => (i ? "L" : "M") + x(r.t).toFixed(1) + " " + y(r.temp).toFixed(1)).join(""), fill: "none", stroke: "var(--temp)", "stroke-width": 1.8, "stroke-linejoin": "round" });
+  const set = pr.filter(r => r.pg.st !== undefined);
+  if (set.length) el("path", { d: set.map((r, i) => (i ? "L" : "M") + x(r.t).toFixed(1) + " " + y(r.pg.st).toFixed(1)).join(""), fill: "none", stroke: "var(--warn)", "stroke-width": 2.2, "stroke-dasharray": "7 4" });
 }
 async function plugCall(ip, path) {
   const url = "http://" + ip + path;
@@ -1958,7 +1958,7 @@ window.S = S; window.render = render; window.renderSettings = renderSettings; wi
   const t0 = b.samples[0].t; let prevA = "idle", n = 0;
   b.plugcfg = { heat: { type: "shelly", ip: "192.168.1.50" }, cool: { type: "tasmota", ip: "192.168.1.51" } };
   b.samples.forEach((p, i) => {
-    const d = (p.t - t0) / 86400000, st = d < 7 ? 18 : d < 8 ? 18 + 3 * (d - 7) : 21;
+    const d = (p.t - t0) / 86400000, st = d < 7 ? 18 : 21;
     const df = p.temp - st; let a = prevA === "idle" ? (df < -0.5 ? "heat" : df > 0.5 ? "cool" : "idle") : (prevA === "heat" ? (df >= 0 ? "idle" : "heat") : (df <= 0 ? "idle" : "cool"));
     if (d > 4 && d < 6.2 && i % 53 === 0) a = "cool"; else if (d > 4 && d < 6.2 && i % 53 === 8) a = "idle";
     p.pg = { a, st: +st.toFixed(1), df: +df.toFixed(2), hy: 0.5 };
