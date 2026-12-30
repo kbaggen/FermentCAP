@@ -144,7 +144,7 @@
       <a href="./">Home</a>
       <a href="#s3devkit">ESP32-S3 DevKitC-1</a>
       <a href="#older">Older boards</a>
-      <a href="boxes.html#devkit">Boxes</a>
+      <a href="#boxes">Boxes</a>
       <a class="gh" href="support.html">Shop &amp; donation area</a>
     </nav>
   </div>
@@ -189,14 +189,66 @@
           <li><b>After an <i>Erase device</i> install</b> the DevKitC-1 starts with the activity sensor at 1000 (sound). For the gyro version, set it to <b>6–10</b> (lower counts more bubbles, higher fewer).</li>
           <li><b>Pressure sensor:</b> use the <b>3V3</b> pin and a G (GND) pin, not the 5V pin, because on some boards the 5V pin is not connected to USB. On 3V3 the signal stays below about 3 V, so G1 takes it straight, with no divider and no PSI limit. Use factor <b>16.7</b> for the 72 PSI sensor (the signal is about 1.5 times smaller than on 5 V), then calibrate against a manometer. The newest firmware uses G1; if your Pins page shows G10, set the pressure sensor to G1 there.</li>
           <li><b>Temperature probe:</b> data to G14, GND and VCC from the board's own GND and 3V3 pins.</li>
-          <li><b>Box:</b> a vibration box for the DevKitC-1, also with slide-on heads, is on the <a href="boxes.html#devkit">box page</a>.</li>
+          <li><b>Box:</b> a vibration box for the DevKitC-1, also with slide-on heads, is <a href="#boxes">further down this page</a>.</li>
         </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section id="older">
+<section id="boxes">
+  <div class="wrap">
+    <div class="kicker">3D-printed boxes</div>
+    <h2>Boxes for the ESP32-S3 DevKitC-1</h2>
+    <div class="grid g2">
+      <div class="card">
+        <img class="shot" src="img/box-s3devkit.png" alt="The FermentCAP vibration box for the ESP32-S3 DevKitC-1: a tall tower with an arm to the airlock cap and the raised logo" loading="lazy" style="margin-bottom:14px">
+        <h3>Vibration box <span class="tag y">ESP32-S3 DevKitC-1</span></h3>
+        <p>Made for the 28 × 64 mm ESP32-S3 DevKitC-1 boards with two USB-C ports. The board stands upright in a 32 × 26 mm tower, USB end down, and only the port marked USB is open from below, so the cable can't go into the wrong one. There is room in front of the pins for an MPU6050, the lid holds the top of the board, and the back wall is thinned to 0.5 mm in front of the LEDs, so the blink shows through semi-transparent PETG.</p>
+        <details class="warn">
+          <summary>⚠ Check your board before printing</summary>
+          <p>This box has been printed and tested on a 28 × 64 mm ESP32-S3 DevKitC-1 clone with two USB-C ports. Boards differ in size, USB-C port positions, LEDs and where the pins start, so always measure your own board and compare it with the box. Adjust the settings at the top of the OpenSCAD file if needed (board size, which USB port is open, lid parts). Print the <i>fit test</i> first: the bottom 22 mm, to check the board and the USB cable. Use it at your own risk.</p>
+        </details>
+        <div class="dl">
+          <a class="btn primary" href="stl/fermentcap-s3devkit-vibration-box.stl" download>STL, one piece</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box-lid.stl" download>Lid</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box-fit-test.stl" download>Fit test</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box-body.stl" download>Body</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box-logo-white.stl" download>Logo white</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box-logo-yellow.stl" download>Logo yellow</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-vibration-box.scad" download>OpenSCAD</a>
+        </div>
+      </div>
+      <div class="card">
+        <img class="shot" src="img/box-s3devkit-slide.png" alt="The FermentCAP box for the ESP32-S3 DevKitC-1 with the lid and the vibration head on, and the sound head beside it" loading="lazy" style="margin-bottom:14px">
+        <h3>Box with slide-on heads <span class="tag y">ESP32-S3 DevKitC-1</span></h3>
+        <p>The same board fit as the vibration box, with only the USB port marked USB open from below and a 2 mm rib in front of the board. Instead of a fixed arm, a vibration head (arm and airlock cap) or a sound head (arm and cap for the sound sensor) slides down onto a dovetail rail on the front. The lid grips the walls with four small bumps and has a tab over the arm, so the head stays in place. Slide the head on first, then the lid.</p>
+        <div class="dl">
+          <a class="btn primary" href="stl/fermentcap-s3devkit-box-with-rail.stl" download>Box, one piece</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-lid.stl" download>Lid</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-head-vibration.stl" download>Vibration head</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-head-sound.stl" download>Sound head</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-box-with-rail-body.stl" download>Body</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-box-with-rail-logo-white.stl" download>Logo white</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-box-with-rail-logo-yellow.stl" download>Logo yellow</a>
+          <a class="btn line" href="stl/fermentcap-s3devkit-slide-heads.scad" download>OpenSCAD</a>
+        </div>
+      </div>
+    </div>
+    <details id="tips">
+      <summary>Printing tips</summary>
+      <ul>
+        <li><b>One colour:</b> print the <i>one piece</i> STL. The raised logo shows by its shadow, or you can paint it.</li>
+        <li><b>Logo in colour:</b> load <i>Body</i>, <i>Logo white</i> and <i>Logo yellow</i> together in your slicer as one multi-part object. They line up by themselves. Give each part its own filament.</li>
+        <li><b>Material:</b> PETG handles the damp air around a fermenter better than PLA.</li>
+        <li><b>Supports:</b> print with the open top up. The arm and the cap may need supports underneath.</li>
+        <li><b>Your own changes:</b> the OpenSCAD files have settings at the top, for example the logo size, raised or engraved logo, and the fit around the board (clone boards vary a little in size).</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section id="older" class="alt">
   <div class="wrap">
     <div class="kicker">Older boards</div>
     <h2>ESP32 DevKit V1 and Wemos D1 Mini</h2>
