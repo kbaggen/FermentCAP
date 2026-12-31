@@ -119,10 +119,12 @@
   footer a { color: var(--yellow); }
   footer img.logo { height: 44px; width: auto; }
 
+  #glance li { padding-left: 1.5em; text-indent: -1.5em; break-inside: avoid; margin-bottom: 4px; }
   @media (max-width: 860px) {
     .hero .wrap, .split, .g2 { grid-template-columns: 1fr; }
     .grid.boards { grid-template-columns: 1fr; }
     .g3 { grid-template-columns: 1fr 1fr; }
+    #glance ul { columns: 1 !important; }
     .bar nav a:not(.gh) { display: none; }
   }
   @media (max-width: 560px) { .g3 { grid-template-columns: 1fr; } }
@@ -195,6 +197,22 @@
       <div class="card"><div class="icon">⏱️</div><h3>Pressure</h3><p>Logs the pressure during fermentation with an analog 0.5–4.5 V pressure sensor. <a href="https://github.com/kbaggen/FermentCAP/wiki/Pressure-sensor">More on the wiki</a>.</p></div>
       <div class="card"><div class="icon">❄️</div><h3>Temperature control</h3><p>Reads the set temperature from your Brewfather fermentation plan and switches a fridge or heater through a Shelly or Tasmota smart plug.</p></div>
       <div class="card"><div class="icon">📱</div><h3>The FermentCAP app</h3><p>Open <code>fermentcap.local</code> for a brew log with live graphs, bubbles per litre, alcohol, plug control, a serial log and all settings, so you never need a USB cable. A <a href="#gui">simple page</a> is there too.</p></div>
+    </div>
+    <div class="card" id="glance" style="margin-top:18px">
+      <h3 style="margin:0 0 10px">At a glance <span style="font-weight:400;color:var(--muted);font-size:.85em">&middot; firmware 1.5</span></h3>
+      <ul style="margin:0;padding:0;list-style:none;columns:2;column-gap:28px;line-height:1.55">
+        <li>&#10003; Counts airlock bubbles by vibration (sound sensor optional)</li>
+        <li>&#10003; Gravity and temperature from Tilt, RAPT Pill or iSpindel</li>
+        <li>&#10003; Wort temperature (DS18B20) and pressure</li>
+        <li>&#10003; Sends everything to Brewfather as a Custom Stream</li>
+        <li>&#10003; Follows the Brewfather set temperature through a Shelly or Tasmota plug</li>
+        <li>&#10003; Own app page at <code>fermentcap.local</code>, with live graphs and all settings</li>
+        <li>&#10003; Remembers up to 2.3 years of readings, so the apps can catch up</li>
+        <li>&#10003; Automatic sensitivity for the bubble count</li>
+        <li>&#10003; Bubbles per litre and a gravity estimate from the bubbles</li>
+        <li>&#10003; Syncs brews, equipment and polynomials with the Mac/Windows app</li>
+        <li>&#10003; The Mac/Windows app follows several loggers at once</li>
+      </ul>
     </div>
   </div>
 </section>
