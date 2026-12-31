@@ -307,7 +307,7 @@
         <p>Everything below you buy yourself.</p>
         <ul>
           <li>An <b>M5Stack ATOM S3R LCD</b>, SKU <b>C126-V1B</b> (M5Stack also calls it the ATOM S3R v1b) (other boards are on the <a href="other-boards.html">other boards page</a>)</li>
-          <li>Optional: a <b>DS18B20</b> temperature probe, the <b>shield version</b>: the waterproof probe with a small adapter board that already has the 4.7 kΩ pull-up resistor and screw terminals, so there is nothing to solder</li>
+          <li>Optional: a <b>DS18B20</b> temperature probe, connected to <b>G1</b>. Any DS18B20 probe works, as long as a <b>4.7 kΩ pull-up resistor</b> sits between data and power. The <b>shield version</b> (the waterproof probe with a small adapter board and screw terminals) already has that resistor on the board; with a bare probe you add the resistor yourself. Choose whichever suits you</li>
           <li>Optional: a <b>pressure sensor</b> (0.5–4.5 V, for example 72 PSI)</li>
           <li>Optional: a <a href="#boxes">3D-printable box</a></li>
           <li>Optional, for temperature control: a <b>Shelly</b> or <b>Tasmota</b> WiFi smart plug</li>
@@ -319,7 +319,7 @@
       <summary>Wiring notes</summary>
       <ul>
         <li><b>Pressure sensor (ATOM S3):</b> needs 5 V and is meant for the port. The signal into the ATOM must stay at or below 3.3 V, so do not exceed 45 PSI with a 72 PSI sensor.</li>
-        <li><b>Temperature probe:</b> use the shield version, which has the 4.7 kΩ resistor between data and 3V3 on its adapter board. With a bare probe, add that resistor yourself. The probe gets its power from the ATOM's port: GND and 5V.</li>
+        <li><b>Temperature probe:</b> any DS18B20 probe can be connected to G1, as long as a 4.7 kΩ pull-up resistor sits between data and 3V3. The shield version has that resistor on its adapter board; with a bare probe you add it yourself. The probe gets its power from the ATOM's port: GND and 5V.</li>
         <li><b>Other boards:</b> pins and wiring are on the <a href="other-boards.html">other boards page</a>.</li>
         <li><b>Sound sensor:</b> the pins for the optional sound version are on <a href="sound.html">the sound version page</a>.</li>
       </ul>
