@@ -1,0 +1,16 @@
+{
+  "name": "FermentCAP for ESP32-S3 DevKit",
+  "version": "1.5d (built 29 Dec 2026)",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/old/FermentCAP_s3devkit_v1.5d.merged.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
