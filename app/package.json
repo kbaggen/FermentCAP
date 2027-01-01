@@ -1,7 +1,7 @@
 {
   "name": "fermentcap-app",
   "productName": "FermentCAP",
-  "version": "1.0.0",
+  "version": "1.6.0",
   "description": "FermentCAP Brew Log: follow several FermentCAP loggers, keep your brews in a folder, and send gravity and set temperature to Brewfather.",
   "author": "kbaggen",
   "license": "SEE LICENSE IN ../LICENSE.md",

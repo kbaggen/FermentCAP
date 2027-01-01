@@ -50,6 +50,7 @@ button.sm{padding:3px 9px;font-size:12px}
 .tog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .tog label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px 3px 8px;border:1px solid var(--line);border-radius:99px;cursor:pointer;color:var(--fg);font-size:12.5px}
 .tog input{width:auto;margin:0}
+.tog .smo{display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 8px;border:1px solid var(--line);border-radius:99px;font-size:12.5px}.tog .smo select{width:auto;padding:1px 4px;font-size:12px;margin:0}.tog .smo label{gap:6px}
 .tog .sw{background:var(--c)}
 .tog .lg{display:inline-flex;flex-direction:column;line-height:1.2}.tog .lg small{font-size:11px;color:var(--mute);font-weight:400}.tog .lg b{font-weight:600}
 .tog .sw.dash,.tog .sw.dot{background:none!important;height:0;border-top:3px dashed var(--c);border-radius:0;width:16px}.tog .sw.dot{border-top-style:dotted}
@@ -1055,6 +1056,18 @@ function lastVal(k, R) {
   if (k === "bubl") return R.lsum && R.lsum.length ? R.lsum[R.lsum.length - 1].v : null;
   const v = SER.find(x => x.k === k).get(r); return v === undefined ? null : v;
 }
+/* Smooth switch: a centred moving average over a time window (the times of the readings are kept) */
+function smoothMs() { return S.cfg.smOn ? (S.cfg.smWin || 60) * 60000 : 0; }
+function smoothPts(p, w) {
+  const n = p.length, h = w / 2, pre = [0], out = new Array(n); let a = 0, b = 0;
+  for (let i = 0; i < n; i++) pre.push(pre[i] + p[i].v);
+  for (let i = 0; i < n; i++) {
+    while (p[a].t < p[i].t - h) a++;
+    while (b < n && p[b].t <= p[i].t + h) b++;
+    out[i] = { t: p[i].t, v: (pre[b] - pre[a]) / (b - a) };
+  }
+  return out;
+}
 function buildToggles(R0) {
   const av = S.avail || {}, R = R0 || (S.brew ? compute() : null);
   $("tog").innerHTML = SER.filter(s => (s.k !== "pg" || S.brew?.poly?.on) && (s.k !== "bubl" || (R && R.vol)) && (!AVAIL[s.k] || av[AVAIL[s.k]] !== false)).map(s => {
@@ -1063,6 +1076,10 @@ function buildToggles(R0) {
     return '<label title="' + s.tip.replace(/"/g, "&quot;") + '"><input type="checkbox" data-k="' + s.k + '" ' + (S.show[s.k] ? "checked" : "") + '>' + sw +
       '<span class="lg"><b>' + s.name + (src ? ' <small>(' + String(src).replace(/[<&>]/g, "") + ")</small>" : "") + '</b><small>' + s.unit + (v !== null && isFinite(v) ? " · now " + f(v, s.dec) : "") + "</small></span></label>";
   }).join("");
+  $("tog").insertAdjacentHTML("beforeend", '<span class="smo" title="Average the lines over a time window so they are easier to read. The thin faint lines are the raw readings, and the hover shows the smoothed values. Applies to gravity, temperature, pressure and bubbles per minute."><label style="border:0;padding:0"><input type="checkbox" id="smOn"' + (S.cfg.smOn ? " checked" : "") + '><b>Smooth</b></label><select id="smWin" aria-label="Smoothing window">' +
+    [[15, "15 min"], [30, "30 min"], [60, "1 hour"], [180, "3 hours"], [360, "6 hours"]].map(o => '<option value="' + o[0] + '"' + (o[0] === (S.cfg.smWin || 60) ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></span>");
+  $("smOn").onchange = e => { S.cfg.smOn = e.target.checked; saveCfg(); render(); };
+  $("smWin").onchange = e => { S.cfg.smWin = parseInt(e.target.value, 10) || 60; saveCfg(); render(); };
   $("tog").querySelectorAll("input[data-k]").forEach(i => i.onchange = () => { S.show[i.dataset.k] = i.checked; S.cfg.show = Object.assign({}, S.show); saveCfg(); render(); });
 }
 function nice(min, max) {
@@ -1079,10 +1096,12 @@ function renderChart(R) {
   const el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; svg.appendChild(e); return e; };
   if (!rows.length) { el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--mute)" }, "No readings yet. Press Connect under Logger."); CH = null; return; }
   const ser = SER.map(s => {
-    const pts = s.k === "pg" ? (R.poly || []) : s.k === "bubl" ? (R.lsum || []) : rows.map(r => ({ t: r.t, v: s.get(r) })).filter(p => p.v !== null && isFinite(p.v));
+    let pts = s.k === "pg" ? (R.poly || []) : s.k === "bubl" ? (R.lsum || []) : rows.map(r => ({ t: r.t, v: s.get(r) })).filter(p => p.v !== null && isFinite(p.v));
     let on = S.show[s.k] && pts.length > 0;
     if (s.k === "psi" && !R.hasP && S.brew.presOn !== true) on = false;
-    return Object.assign({}, s, { pts, on, label: s.name + " (" + s.unit + ")" });
+    let raw = null;
+    if (smoothMs() > 0 && (s.k === "sg" || s.k === "temp" || s.k === "psi" || s.k === "bub") && pts.length > 2) { raw = pts; pts = smoothPts(pts, smoothMs()); }   // the Smooth switch: a moving average over a time window
+    return Object.assign({}, s, { pts, raw, on, label: s.name + " (" + s.unit + ")" });
   });
   const vis = ser.filter(s => s.on); vis.forEach(s => s.ak = s.k === "pg" ? "sg" : s.k);
   const axes = [...new Set(vis.map(s => s.ak))].sort((a, b) => (b === "sg") - (a === "sg")), nR = Math.max(0, axes.length - 1);
@@ -1098,7 +1117,7 @@ function renderChart(R) {
   }
   const sc = {};
   axes.forEach((ak, i) => {
-    const vals = vis.filter(s => s.ak === ak).flatMap(s => s.pts.map(p => p.v));
+    const vals = vis.filter(s => s.ak === ak).flatMap(s => (s.raw || s.pts).map(p => p.v));
     let mn = Math.min(...vals), mx = Math.max(...vals);
     if (ak === "sg") { mn = Math.min(mn, R.og || mn, 1.0); mx = Math.max(mx, R.og || mx); mn = Math.min(mn, 1.005); }
     if (ak === "psi" || ak === "bub" || ak === "bubl") mn = Math.min(0, mn);
@@ -1119,6 +1138,7 @@ function renderChart(R) {
   });
   vis.forEach(s => {
     const y = sc[s.ak].y;
+    if (s.raw) el("path", { d: s.raw.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.v).toFixed(1)).join(""), fill: "none", stroke: COL[s.k], "stroke-width": 1, "stroke-opacity": .28, "stroke-linejoin": "round" });   // the raw readings, thin and faint behind the smoothed line
     const d = s.pts.map((p, i) => (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.v).toFixed(1)).join("");
     el("path", Object.assign({ d, fill: "none", stroke: COL[s.k], "stroke-width": 1.8, "stroke-linejoin": "round" }, s.k === "pg" ? { "stroke-dasharray": "7 4" } : s.k === "bubl" ? { "stroke-dasharray": "2 3" } : {}));
   });

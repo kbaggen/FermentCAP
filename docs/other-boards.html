@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Other boards – FermentCAP</title>
-<meta name="description" content="FermentCAP on other boards: install, pins and wiring for the ESP32-S3 DevKitC-1, the ESP32 DevKit V1 and the Wemos D1 Mini.">
+<meta name="description" content="FermentCAP on other boards: install, pins and wiring for the ESP32-S3 DevKitC-1.">
 <meta property="og:title" content="Other boards – FermentCAP">
 <meta property="og:description" content="From bubbles to Brewfather: a fermentation logger and temperature controller on M5Stack ATOM boards.">
 <meta property="og:image" content="https://kbaggen.github.io/FermentCAP/img/fermentcap-logo.png">
@@ -143,7 +143,6 @@
     <nav>
       <a href="./">Home</a>
       <a href="#s3devkit">ESP32-S3 DevKitC-1</a>
-      <a href="#older">Older boards</a>
       <a href="#boxes">Boxes</a>
       <a class="gh" href="support.html">Shop &amp; donation area</a>
     </nav>
@@ -154,7 +153,7 @@
   <div class="wrap">
     <div class="kicker">Other boards</div>
     <h2>FermentCAP on other boards</h2>
-    <p class="sub">FermentCAP is made for the M5Stack ATOM S3R LCD, which is on the <a href="./#install">main page</a>. These builds work too, but are not recommended, and the older ones are not supported in the longer run. Plug in the board with a USB data cable, open this page in <b>Chrome or Edge</b> on a computer, and press the button for your board.</p>
+    <p class="sub">FermentCAP is made for the M5Stack ATOM S3R LCD, which is on the <a href="./#install">main page</a>. This build works too, but is not recommended. Plug in the board with a USB data cable, open this page in <b>Chrome or Edge</b> on a computer, and press the install button.</p>
     <p><a class="btn line" href="./">Back to the main page</a></p>
   </div>
 </section>
@@ -193,6 +192,7 @@
         </ul>
       </div>
     </div>
+    <p class="note" style="margin-top:20px"><b>First install:</b> tick <i>Erase device</i> to clear old settings. For an update, leave it unticked to keep your WiFi and Brewfather settings. If no port shows up, try another USB cable (some only charge), or put the board in boot mode (see the note under your board). On Windows you may need the USB driver from <a href="https://docs.m5stack.com/en/download">M5Stack downloads</a>.</p>
   </div>
 </section>
 
@@ -245,43 +245,6 @@
         <li><b>Your own changes:</b> the OpenSCAD files have settings at the top, for example the logo size, raised or engraved logo, and the fit around the board (clone boards vary a little in size).</li>
       </ul>
     </details>
-  </div>
-</section>
-
-<section id="older" class="alt">
-  <div class="wrap">
-    <div class="kicker">Older boards</div>
-    <h2>ESP32 DevKit V1 and Wemos D1 Mini</h2>
-    <div class="grid g2" style="align-items:start">
-      <div class="card">
-        <h3>ESP32 DevKit V1 <span class="tag">older</span></h3>
-        <p>Classic ESP32. The pressure reading is less stable on this chip. Vibration version with an MPU6050 gyro; the sound sensor works too.</p>
-        <esp-web-install-button manifest="manifest-devkit.json" data-goatcounter-click="install-devkit" data-goatcounter-title="Install button: devkit"></esp-web-install-button>
-        <p class="ver">Version 1.0 &middot; built 12 Dec 2026, 19:19</p>
-        <details>
-          <summary>Pinout and wiring: ESP32 DevKit V1</summary>
-        <a href="devkit-pinout.png" target="_blank" rel="noopener"><img src="devkit-pinout.png" alt="Pinout diagram for the ESP32 DevKit V1 with sound sensor, pressure sensor, temperature probe and MPU6050" loading="lazy"></a>
-        <p class="note" style="margin-top:10px">The pressure reading is unstable on the classic ESP32. The picture lists what helps.</p>
-        <p class="note"><b>Boot mode:</b> if no port shows up, hold the <b>BOOT</b> button, press and release <b>EN</b> (the reset button), then release <b>BOOT</b>. Then press Connect again.</p>
-        </details>
-      </div>
-      <div class="card">
-        <h3>Wemos D1 Mini <span class="tag">older</span></h3>
-        <p>ESP8266. Vibration only, no hydrometer support.</p>
-        <esp-web-install-button manifest="manifest-d1mini.json" data-goatcounter-click="install-d1mini" data-goatcounter-title="Install button: d1mini"></esp-web-install-button>
-        <p class="ver">Version 1.0</p>
-        <details>
-          <summary>Wiring: Wemos D1 Mini</summary>
-        <a href="d1mini-wiring.png" target="_blank" rel="noopener"><img src="d1mini-wiring.png" alt="Wiring diagram for the Wemos D1 Mini with an MPU6050 gyro and a DS18B20 temperature probe" loading="lazy"></a>
-        <ul>
-          <li><b>MPU6050:</b> SDA to D3, SCL to D4, GND to G, VCC to 5V.</li>
-          <li><b>Temperature probe:</b> data to D7, GND to D5, VCC to 3V3, and a 4.7 kΩ resistor from D7 to 3V3.</li>
-        </ul>
-        <p class="note">Vibration only, and no hydrometer support, as the D1 Mini has no Bluetooth.</p>
-        </details>
-      </div>
-    </div>
-    <p class="note" style="margin-top:20px"><b>First install:</b> tick <i>Erase device</i> to clear old settings. For an update, leave it unticked to keep your WiFi and Brewfather settings. If no port shows up, try another USB cable (some only charge), or put the board in boot mode (see the note under your board). On Windows you may need the USB driver from <a href="https://docs.m5stack.com/en/download">M5Stack downloads</a>.</p>
   </div>
 </section>
 

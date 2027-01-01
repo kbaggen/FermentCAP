@@ -9,7 +9,7 @@ It is the same Brew Log as the Mac app in Claude (the page is a copy of it), pac
 
 ## Build it (you need to do this once per release)
 
-The easy way is GitHub, no tools on your own computer: see `.github/workflows/build-app.yml`. Push a tag that starts with `app-v`, for example `app-v1.0.0`, or run the workflow by hand from the Actions tab. It builds the Mac disk image (Apple Silicon and Intel) and the Windows installer and attaches them to a release.
+The easy way is GitHub, no tools on your own computer: see `.github/workflows/build-app.yml`. Push a tag that starts with `app-v`, for example `app-v1.6.0`, or run the workflow by hand from the Actions tab. It builds the Mac disk image (Apple Silicon and Intel) and the Windows installer and attaches them to a release.
 
 On your own computer (needs Node.js 20 or newer from nodejs.org):
 
@@ -18,8 +18,8 @@ cd app
 npm install
 npm test              # checks the command runner
 npm start             # runs the app
-npm run dist:mac      # on a Mac: dist/FermentCAP-1.0.0-arm64.dmg and -x64.dmg
-npm run dist:win      # on Windows: dist/FermentCAP Setup 1.0.0.exe and a portable .exe
+npm run dist:mac      # on a Mac: dist/FermentCAP-1.6.0-arm64.dmg and -x64.dmg
+npm run dist:win      # on Windows: dist/FermentCAP Setup 1.6.0.exe and a portable .exe
 ```
 
 ## First start on the Mac (the app is not signed)

@@ -38,7 +38,7 @@ It can log:
 
 The optional **sound sensor version** (M5Stack ATOM S3 Lite with an LM393 microphone module) has its own page: [Sound sensor version](https://kbaggen.github.io/FermentCAP/sound.html).
 
-Older builds (Wemos D1 Mini and ESP32 DevKit V1) can also be installed from the homepage, as legacy.
+The ESP32-S3 DevKitC-1 can also be installed, from the [other boards page](https://kbaggen.github.io/FermentCAP/other-boards.html).
 
 ## Documentation
 
