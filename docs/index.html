@@ -199,7 +199,7 @@
       <div class="card"><div class="icon">📱</div><h3>The FermentCAP app</h3><p>Open <code>fermentcap.local</code> for a brew log with live graphs, bubbles per litre, alcohol, plug control, a serial log and all settings, so you never need a USB cable. A <a href="#gui">simple page</a> is there too.</p></div>
     </div>
     <div class="card" id="glance" style="margin-top:18px">
-      <h3 style="margin:0 0 10px">At a glance <span style="font-weight:400;color:var(--muted);font-size:.85em">&middot; firmware 1.5</span></h3>
+      <h3 style="margin:0 0 10px">At a glance <span style="font-weight:400;color:var(--muted);font-size:.85em">&middot; firmware 1.6, updated 1 Jan 2027</span></h3>
       <ul style="margin:0;padding:0;list-style:none;columns:2;column-gap:28px;line-height:1.55">
         <li>&#10003; Counts airlock bubbles by vibration (sound sensor optional)</li>
         <li>&#10003; Gravity and temperature from Tilt, RAPT Pill or iSpindel</li>
@@ -208,8 +208,12 @@
         <li>&#10003; Follows the Brewfather set temperature through a Shelly or Tasmota plug</li>
         <li>&#10003; Own app page at <code>fermentcap.local</code>, with live graphs and all settings</li>
         <li>&#10003; Remembers up to 2.3 years of readings, so the apps can catch up</li>
-        <li>&#10003; Automatic sensitivity for the bubble count</li>
+        <li>&#10003; Automatic sensitivity for the bubble count, for vibration and sound</li>
         <li>&#10003; Bubbles per litre and a gravity estimate from the bubbles</li>
+        <li>&#10003; Can send that bubble gravity to Brewfather instead of a hydrometer</li>
+        <li>&#10003; Keeps measuring and saving when the internet is lost, and sends again when it is back</li>
+        <li>&#10003; A Smooth switch for the graphs, with an averaging window from 15 minutes to 6 hours</li>
+        <li>&#10003; Celsius / Fahrenheit button, and a Views box to hide what you do not use</li>
         <li>&#10003; Syncs brews, equipment and polynomials with the Mac/Windows app</li>
         <li>&#10003; The Mac/Windows app follows several loggers at once</li>
       </ul>
@@ -407,7 +411,7 @@
         <h3>M5Stack ATOM S3R LCD <span class="tag y">recommended</span></h3>
         <p>ESP32-S3. The vibration version (S3R LCD, also the S3 LCD). The one to buy is <b>SKU C126-V1B</b>, which M5Stack also calls the <b>ATOM S3R v1b</b>.</p>
         <esp-web-install-button manifest="manifest-atoms3.json" data-goatcounter-click="install-atoms3" data-goatcounter-title="Install button: atoms3"></esp-web-install-button>
-        <p class="ver">Version 1.5d &middot; built 29 Dec 2026</p>
+        <p class="ver">Version 1.6 &middot; built 1 Jan 2027 &middot; <a href="old-versions.html">older versions</a></p>
         <details>
           <summary>Default pins: ATOM S3R LCD</summary>
           <a href="img/pins-atoms3.png" target="_blank" rel="noopener"><img src="img/pins-atoms3.png" alt="Default pins for the ATOM S3R LCD: pressure G2, temperature G1, all other pins not needed" loading="lazy"></a>

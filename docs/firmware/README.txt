@@ -1,3 +1,7 @@
-Put the merged firmware files here, with exactly these names:
+Merged firmware files, flashed at address 0 (the install buttons on the site use them).
+Current:
+  FermentCAP_atoms3_v16.merged.bin      (AtomS3, version 1.6)
+  FermentCAP_s3devkit_v1.merged.bin     (ESP32-S3 DevKit, version 1.5d)
   FermentCAP_devkit_v1.merged.bin
-  FermentCAP_atoms3_v1.merged.bin
+  FermentCAP_d1mini.bin
+Older versions are in the old folder.
