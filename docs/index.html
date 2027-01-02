@@ -582,6 +582,19 @@
       <p class="note">More in the <a href="vibration.html">full guide to a good bubble count</a> and on the <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a>.</p>
     </details>
 
+    <details id="faq-sound">
+      <summary>Can I count the bubbles by sound instead?</summary>
+      <p>Yes. As an alternative to vibration, a small LM393 microphone module can listen to the airlock. Everything else works the same, and it uses the same firmware.</p>
+      <ul>
+        <li><b>You need:</b> an M5Stack ATOM S3 Lite or an ESP32-S3 DevKitC-1, an LM393 sound sensor with a small potentiometer, a balloon and a strip of tape.</li>
+        <li><b>Set Activity sensor to 1000</b> on the settings page. That switches the bubble counting to the sound sensor.</li>
+        <li><b>Potentiometer:</b> turn the small screw up until the sensor's LED blinks on a real bubble, and no further. Turned too far, it counts noise.</li>
+        <li><b>Sound filter:</b> start around 50&ndash;250 &micro;s and raise it if you see ghost bubbles.</li>
+        <li><b>Protect the mic:</b> pull a balloon over it to keep moisture off, and steady it with tape. It is fragile.</li>
+      </ul>
+      <p class="note">Pins, settings and the 3D-printed sound box are on the <a href="sound.html">sound sensor page</a>.</p>
+    </details>
+
     <details>
       <summary>How do I build the pressure sensor?</summary>
       <p>The pressure sensor is optional. It measures the pressure in the fermenter, for example when you ferment under pressure, and the logger sends it to Brewfather as PSI.</p>
