@@ -153,8 +153,8 @@
     <a class="brand" href="#top"><img src="img/fermentcap-nav.png" alt="FermentCAP"></a>
     <nav>
       <a href="#features">Features</a>
-      <a href="#how">How it works</a>
       <a href="#hardware">Hardware</a>
+      <a href="#how">How it works</a>
       <a href="#boxes">Boxes</a>
       <a href="#install">Install</a>
       <a href="#setup">Setup</a>
@@ -198,30 +198,47 @@
       <div class="card"><div class="icon">❄️</div><h3>Temperature control</h3><p>Reads the set temperature from your Brewfather fermentation plan and switches a fridge or heater through a Shelly or Tasmota smart plug.</p></div>
       <div class="card"><div class="icon">📱</div><h3>The FermentCAP app</h3><p>Open <code>fermentcap.local</code> for a brew log with live graphs, bubbles per litre, alcohol, plug control, a serial log and all settings, so you never need a USB cable. A <a href="#gui">simple page</a> is there too.</p></div>
     </div>
-    <div class="card" id="glance" style="margin-top:18px">
-      <h3 style="margin:0 0 10px">At a glance <span style="font-weight:400;color:var(--muted);font-size:.85em">&middot; firmware 1.6, updated 1 Jan 2027</span></h3>
-      <ul style="margin:0;padding:0;list-style:none;columns:2;column-gap:28px;line-height:1.55">
-        <li>&#10003; Counts airlock bubbles by vibration (sound sensor optional)</li>
-        <li>&#10003; Gravity and temperature from Tilt, RAPT Pill or iSpindel</li>
-        <li>&#10003; Wort temperature (DS18B20) and pressure</li>
-        <li>&#10003; Sends everything to Brewfather as a Custom Stream</li>
-        <li>&#10003; Follows the Brewfather set temperature through a Shelly or Tasmota plug</li>
-        <li>&#10003; Own app page at <code>fermentcap.local</code>, with live graphs and all settings</li>
-        <li>&#10003; Remembers up to 2.3 years of readings, so the apps can catch up</li>
-        <li>&#10003; Automatic sensitivity for the bubble count, for vibration and sound</li>
-        <li>&#10003; Bubbles per litre and a gravity estimate from the bubbles</li>
-        <li>&#10003; Can send that bubble gravity to Brewfather instead of a hydrometer</li>
-        <li>&#10003; Keeps measuring and saving when the internet is lost, and sends again when it is back</li>
-        <li>&#10003; A Smooth switch for the graphs, with an averaging window from 15 minutes to 6 hours</li>
-        <li>&#10003; Celsius / Fahrenheit button, and a Views box to hide what you do not use</li>
-        <li>&#10003; Syncs brews, equipment and polynomials with the Mac/Windows app</li>
-        <li>&#10003; The Mac/Windows app follows several loggers at once</li>
-      </ul>
+  </div>
+</section>
+
+<section id="hardware" class="alt">
+  <div class="wrap">
+    <div class="kicker">Hardware</div>
+    <h2>Counts bubbles by vibration</h2>
+    <p class="sub">An M5Stack ATOM S3R LCD on the airlock. Everything else is optional, so you can start small and add sensors later.</p>
+    <div class="grid g2 boards">
+      <div class="card">
+        <button type="button" class="zoomable vibzoom" onclick="openVib()" aria-label="Enlarge the vibration version video">
+          <video id="vib-small" src="img/fermentcap-vibration.mp4?v=3" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
+          <span class="zoomhint">⤢ Click to enlarge</span>
+        </button>
+        <div id="vib-box" class="lightbox" onclick="closeVib(event)" role="dialog" aria-modal="true" aria-label="Vibration version video" hidden>
+          <button type="button" class="lb-close" onclick="closeVib(null)" aria-label="Close">×</button>
+          <video id="vib-big" src="img/fermentcap-vibration.mp4?v=3" loop muted playsinline preload="none"></video>
+        </div>
+        <h3>Vibration version <span class="tag y">AtomS3R LCD</span></h3>
+        <p>The built-in IMU feels every bubble through the airlock. The screen shows the bubbles. Also works on the AtomS3 LCD <span class="tag">EOL</span>.</p>
+        <p><a href="#faq-vibration">How to get a good blop</a> &middot; <a href="vibration.html">Full guide: how to get a good bubble count</a> &middot; <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a></p>
+      </div>
+    </div>
+
+    <div style="margin-top:40px">
+      <div>
+        <h3>Parts list</h3>
+        <p>Everything below you buy yourself.</p>
+        <ul>
+          <li>An <b>M5Stack ATOM S3R LCD</b>, SKU <b>C126-V1B</b> (M5Stack also calls it the ATOM S3R v1b) (other boards are on the <a href="other-boards.html">other boards page</a>)</li>
+          <li>Optional: a <b>DS18B20</b> temperature probe, connected to <b>G1</b>. Any DS18B20 probe works, as long as a <b>4.7 kΩ pull-up resistor</b> sits between data and power. The <b>shield version</b> (the waterproof probe with a small adapter board and screw terminals) already has that resistor on the board; with a bare probe you add the resistor yourself. Choose whichever suits you</li>
+          <li>Optional: a <b>pressure sensor</b> (0.5–4.5 V, for example 72 PSI)</li>
+          <li>Optional: a <a href="#boxes">3D-printable box</a></li>
+          <li>Optional, for temperature control: a <b>Shelly</b> or <b>Tasmota</b> WiFi smart plug<br><small style="color:var(--muted)">Works with Shelly Gen1, Plus, Pro, Gen3 and Gen4, and with Tasmota. Use a plug with no password. If a device has several outputs, only the first is used.</small></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="how" class="alt">
+<section id="how">
   <div class="wrap">
     <div class="kicker">How it works</div>
     <h2>From the airlock to your Brewfather batch</h2>
@@ -237,7 +254,7 @@
   </div>
 </section>
 
-<section id="example">
+<section id="example" class="alt">
   <div class="wrap split">
     <div>
       <div class="kicker">Use case 1: bubbles and temperature only</div>
@@ -293,59 +310,6 @@
         <video id="tl-big3" src="img/batch123-pressure-timelapse.mp4" poster="img/batch123-pressure-timelapse.jpg" muted loop playsinline controls preload="none"></video>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="hardware" class="alt">
-  <div class="wrap">
-    <div class="kicker">Hardware</div>
-    <h2>Counts bubbles by vibration</h2>
-    <p class="sub">An M5Stack ATOM S3R LCD on the airlock. Everything else is optional, so you can start small and add sensors later.</p>
-    <div class="grid g2 boards">
-      <div class="card">
-        <button type="button" class="zoomable vibzoom" onclick="openVib()" aria-label="Enlarge the vibration version video">
-          <video id="vib-small" src="img/fermentcap-vibration.mp4?v=3" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
-          <span class="zoomhint">⤢ Click to enlarge</span>
-        </button>
-        <div id="vib-box" class="lightbox" onclick="closeVib(event)" role="dialog" aria-modal="true" aria-label="Vibration version video" hidden>
-          <button type="button" class="lb-close" onclick="closeVib(null)" aria-label="Close">×</button>
-          <video id="vib-big" src="img/fermentcap-vibration.mp4?v=3" loop muted playsinline preload="none"></video>
-        </div>
-        <h3>Vibration version <span class="tag y">AtomS3R LCD</span></h3>
-        <p>The built-in IMU feels every bubble through the airlock. The screen shows the bubbles. Also works on the AtomS3 LCD <span class="tag">EOL</span>.</p>
-        <p><a href="#faq-vibration">How to get a good blop</a> &middot; <a href="vibration.html">Full guide: how to get a good bubble count</a> &middot; <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a></p>
-      </div>
-      <div class="card">
-        <h3>Prefer sound? <span class="tag">optional</span></h3>
-        <p>FermentCAP can also count bubbles by sound, with a small LM393 microphone sensor on an ATOM S3 Lite. The same firmware runs both versions.</p>
-        <p>Parts, pins, settings, tuning tips and the 3D-printed sound box are on their own page.</p>
-        <p><a class="btn line" href="sound.html">Sound sensor version</a></p>
-      </div>
-    </div>
-
-    <div style="margin-top:40px">
-      <div>
-        <h3>Parts list</h3>
-        <p>Everything below you buy yourself.</p>
-        <ul>
-          <li>An <b>M5Stack ATOM S3R LCD</b>, SKU <b>C126-V1B</b> (M5Stack also calls it the ATOM S3R v1b) (other boards are on the <a href="other-boards.html">other boards page</a>)</li>
-          <li>Optional: a <b>DS18B20</b> temperature probe, connected to <b>G1</b>. Any DS18B20 probe works, as long as a <b>4.7 kΩ pull-up resistor</b> sits between data and power. The <b>shield version</b> (the waterproof probe with a small adapter board and screw terminals) already has that resistor on the board; with a bare probe you add the resistor yourself. Choose whichever suits you</li>
-          <li>Optional: a <b>pressure sensor</b> (0.5–4.5 V, for example 72 PSI)</li>
-          <li>Optional: a <a href="#boxes">3D-printable box</a></li>
-          <li>Optional, for temperature control: a <b>Shelly</b> or <b>Tasmota</b> WiFi smart plug</li>
-        </ul>
-      </div>
-    </div>
-
-    <details>
-      <summary>Wiring notes</summary>
-      <ul>
-        <li><b>Pressure sensor (ATOM S3):</b> needs 5 V and is meant for the port. The signal into the ATOM must stay at or below 3.3 V, so do not exceed 45 PSI with a 72 PSI sensor.</li>
-        <li><b>Temperature probe:</b> any DS18B20 probe can be connected to G1, as long as a 4.7 kΩ pull-up resistor sits between data and 3V3. The shield version has that resistor on its adapter board; with a bare probe you add it yourself. The probe gets its power from the ATOM's port: GND and 5V.</li>
-        <li><b>Other boards:</b> pins and wiring are on the <a href="other-boards.html">other boards page</a>.</li>
-        <li><b>Sound sensor:</b> the pins for the optional sound version are on <a href="sound.html">the sound version page</a>.</li>
-      </ul>
-    </details>
   </div>
 </section>
 
@@ -449,6 +413,36 @@
           </ul>
         </div>
       </div>
+    </div>
+
+    <details style="margin-top:18px">
+      <summary>Wiring notes</summary>
+      <ul>
+        <li><b>Pressure sensor (ATOM S3):</b> needs 5 V and is meant for the port. The signal into the ATOM must stay at or below 3.3 V, so do not exceed 45 PSI with a 72 PSI sensor.</li>
+        <li><b>Temperature probe:</b> any DS18B20 probe can be connected to G1, as long as a 4.7 kΩ pull-up resistor sits between data and 3V3. The shield version has that resistor on its adapter board; with a bare probe you add it yourself. The probe gets its power from the ATOM's port: GND and 5V.</li>
+        <li><b>Other boards:</b> pins and wiring are on the <a href="other-boards.html">other boards page</a>.</li>
+        <li><b>Sound sensor:</b> the pins for the optional sound version are on <a href="sound.html">the sound version page</a>.</li>
+      </ul>
+    </details>
+    <div class="card" id="glance" style="margin-top:18px">
+      <h3 style="margin:0 0 10px">At a glance <span style="font-weight:400;color:var(--muted);font-size:.85em">&middot; firmware 1.6, updated 1 Jan 2027</span></h3>
+      <ul style="margin:0;padding:0;list-style:none;columns:2;column-gap:28px;line-height:1.55">
+        <li>&#10003; Counts airlock bubbles by vibration (sound sensor optional)</li>
+        <li>&#10003; Gravity and temperature from Tilt, RAPT Pill or iSpindel</li>
+        <li>&#10003; Wort temperature (DS18B20) and pressure</li>
+        <li>&#10003; Sends everything to Brewfather as a Custom Stream</li>
+        <li>&#10003; Follows the Brewfather set temperature through a Shelly or Tasmota plug</li>
+        <li>&#10003; Own app page at <code>fermentcap.local</code>, with live graphs and all settings</li>
+        <li>&#10003; Remembers up to 2.3 years of readings, so the apps can catch up</li>
+        <li>&#10003; Automatic sensitivity for the bubble count, for vibration and sound</li>
+        <li>&#10003; Bubbles per litre and a gravity estimate from the bubbles</li>
+        <li>&#10003; Can send that bubble gravity to Brewfather instead of a hydrometer</li>
+        <li>&#10003; Keeps measuring and saving when the internet is lost, and sends again when it is back</li>
+        <li>&#10003; A Smooth switch for the graphs, with an averaging window from 15 minutes to 6 hours</li>
+        <li>&#10003; Celsius / Fahrenheit button, and a Views box to hide what you do not use</li>
+        <li>&#10003; Syncs brews, equipment and polynomials with the Mac/Windows app</li>
+        <li>&#10003; The Mac/Windows app follows several loggers at once</li>
+      </ul>
     </div>
   </div>
 </section>
