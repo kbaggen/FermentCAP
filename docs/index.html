@@ -597,10 +597,10 @@
 
     <details id="faq-services">
       <summary>Can FermentCAP log to Brewer's Friend, BrewSpy or HoppyLab?</summary>
-      <p>Not yet. FermentCAP logs to Brewfather today. These are the open ends of the other services, as far as their own pages say (checked 2 January 2027):</p>
+      <p>Yes, it should work with all three. Brewfather is the one FermentCAP is built around, so the others are <b>not fully tested</b>: if something does not show up as expected, please tell me. What each service accepts, as far as their own pages say (checked 2 January 2027):</p>
       <ul>
         <li><b><a href="https://docs.brewersfriend.com/api/stream">Brewer's Friend</a>:</b> a close fit. It takes a JSON post to its stream address with your API key, and has fields for bubbles per minute (<i>bpm</i>), temperature, gravity, pressure (<i>psi</i>), ambient temperature and heating or cooling state. It accepts one post per 15 minutes per brew session.</li>
-        <li><b><a href="https://brewspy.app/faq/en">BrewSpy</a>:</b> takes iSpindel-style posts, or a <i>Custom</i> device that sends angle, temperature, gravity, battery and a token from the app. It has no documented field for bubbles or pressure, so only gravity and temperature would fit.</li>
+        <li><b><a href="https://brewspy.app/faq/en">BrewSpy</a>:</b> takes iSpindel-style posts, or a <i>Custom</i> device that sends angle, temperature, gravity, battery and a token from the app. It has no documented field for bubbles or pressure, so expect gravity and temperature there.</li>
         <li><b><a href="https://hoppylab.com/">HoppyLab</a>:</b> a close fit too. It takes a JSON post with temperature, gravity, pressure and bubbles per minute, each with its unit (for example <i>temp</i> and <i>temp_unit</i>, <i>gravity</i> and <i>gravity_unit</i>, <i>pressure</i> and <i>pressure_unit</i>, <i>bpm</i>).</li>
       </ul>
     </details>
