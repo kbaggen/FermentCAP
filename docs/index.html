@@ -595,6 +595,16 @@
       <p class="note">Pins, settings and the 3D-printed sound box are on the <a href="sound.html">sound sensor page</a>.</p>
     </details>
 
+    <details id="faq-services">
+      <summary>Can FermentCAP log to Brewer's Friend, BrewSpy or HoppyLab?</summary>
+      <p>Not yet. FermentCAP logs to Brewfather today. These are the open ends of the other services, as far as their own pages say (checked 2 January 2027):</p>
+      <ul>
+        <li><b><a href="https://docs.brewersfriend.com/api/stream">Brewer's Friend</a>:</b> a close fit. It takes a JSON post to its stream address with your API key, and has fields for bubbles per minute (<i>bpm</i>), temperature, gravity, pressure (<i>psi</i>), ambient temperature and heating or cooling state. It accepts one post per 15 minutes per brew session.</li>
+        <li><b><a href="https://brewspy.app/faq/en">BrewSpy</a>:</b> takes iSpindel-style posts, or a <i>Custom</i> device that sends angle, temperature, gravity, battery and a token from the app. It has no documented field for bubbles or pressure, so only gravity and temperature would fit.</li>
+        <li><b><a href="https://hoppylab.com/">HoppyLab</a>:</b> a close fit too. It takes a JSON post with temperature, gravity, pressure and bubbles per minute, each with its unit (for example <i>temp</i> and <i>temp_unit</i>, <i>gravity</i> and <i>gravity_unit</i>, <i>pressure</i> and <i>pressure_unit</i>, <i>bpm</i>).</li>
+      </ul>
+    </details>
+
     <details>
       <summary>How do I build the pressure sensor?</summary>
       <p>The pressure sensor is optional. It measures the pressure in the fermenter, for example when you ferment under pressure, and the logger sends it to Brewfather as PSI.</p>
