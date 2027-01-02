@@ -179,8 +179,8 @@
       <small>Runs on M5Stack ATOM boards (ESP32-S3). Formerly known as iBLOPPER and SPINDELMATE.</small>
     </div>
     <div class="media">
-      <a href="https://www.youtube.com/watch?v=OsRB_lLL5qk"><img src="img/fermentcap-vibration1.gif" alt="FermentCAP on an S-airlock – click to watch the video on YouTube" width="480" height="270"></a>
-      <p style="margin:8px 0 0;font-size:.82rem;color:#8f9a96;text-align:center">(Longer video: <a href="https://www.youtube.com/watch?v=Ye3RMfWe3KE" style="color:#b8c2be">FermentCAP explained</a>)</p>
+      <video src="img/fermentcap-vibration.mp4?v=3" autoplay loop muted playsinline preload="metadata" aria-label="FermentCAP on an S-airlock" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000"></video>
+      <p style="margin:8px 0 0;font-size:.82rem;color:#8f9a96;text-align:center">Watch: <a href="https://www.youtube.com/watch?v=OsRB_lLL5qk" style="color:#b8c2be">short video</a> &middot; <a href="https://www.youtube.com/watch?v=Ye3RMfWe3KE" style="color:#b8c2be">long video (FermentCAP explained)</a></p>
     </div>
   </div>
 </div>
@@ -204,25 +204,7 @@
 <section id="hardware" class="alt">
   <div class="wrap">
     <div class="kicker">Hardware</div>
-    <h2>Counts bubbles by vibration</h2>
-    <p class="sub">An M5Stack ATOM S3R LCD on the airlock. Everything else is optional, so you can start small and add sensors later.</p>
-    <div class="grid g2 boards">
-      <div class="card">
-        <button type="button" class="zoomable vibzoom" onclick="openVib()" aria-label="Enlarge the vibration version video">
-          <video id="vib-small" src="img/fermentcap-vibration.mp4?v=3" autoplay loop muted playsinline preload="metadata" aria-label="Vibration version on the airlock"></video>
-          <span class="zoomhint">⤢ Click to enlarge</span>
-        </button>
-        <div id="vib-box" class="lightbox" onclick="closeVib(event)" role="dialog" aria-modal="true" aria-label="Vibration version video" hidden>
-          <button type="button" class="lb-close" onclick="closeVib(null)" aria-label="Close">×</button>
-          <video id="vib-big" src="img/fermentcap-vibration.mp4?v=3" loop muted playsinline preload="none"></video>
-        </div>
-        <h3>Vibration version <span class="tag y">AtomS3R LCD</span></h3>
-        <p>The built-in IMU feels every bubble through the airlock. The screen shows the bubbles. Also works on the AtomS3 LCD <span class="tag">EOL</span>.</p>
-        <p><a href="#faq-vibration">How to get a good blop</a> &middot; <a href="vibration.html">Full guide: how to get a good bubble count</a> &middot; <a href="https://github.com/kbaggen/FermentCAP/wiki/CO2%E2%80%90Blops-pr-min.-(BPM)-detection-by-vibration">wiki page</a></p>
-      </div>
-    </div>
-
-    <div style="margin-top:40px">
+    <div>
       <div>
         <h3>Parts list</h3>
         <p>Everything below you buy yourself.</p>
